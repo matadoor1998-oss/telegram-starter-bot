@@ -32,6 +32,11 @@ const hurtMenu = () =>
 const pick = (items) => items[Math.floor(Math.random() * items.length)]
 
 export function registerCommands(bot) {
+  bot.callbackQuery("daily_letter", async (ctx) => {
+    await ctx.answerCallbackQuery()
+    await ctx.reply(dailyMessageFor(moscowDate()), { reply_markup: backMenu() })
+  })
+
   bot.command("start", (ctx) =>
     ctx.reply(
       "❤️ Для Любови ❤️\nМаленькие радости каждый день\n\nПривет, Любовь! 🌷 Сегодня прекрасный день, и я приготовил для тебя кое-что особенное. Выбери то, что поднимет тебе настроение:",
