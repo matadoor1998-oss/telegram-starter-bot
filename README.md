@@ -13,7 +13,7 @@ web address; switch to webhook mode when you have one.
    and copy the token.
 2. In the FadeHost panel, Apps, Host something, choose Telegram bot and this
    template, paste the token, deploy.
-3. Send `/start` to your bot.
+3. Send `/start` to your bot. The recipient must also open the bot and press Start before Telegram allows private messages.\n4. Ask the recipient to send `/id`, then copy the chat ID into the FadeHost environment variable `LOVE_CHAT_ID`. Never put the bot token in source code.\n5. Redeploy the app. Daily notifications will be sent at 09:00 Europe/Moscow.
 
 The free tier (256 MB) runs it comfortably. Paid tiers add an always-on web
 address, which webhook mode can use.
@@ -41,7 +41,7 @@ a valid certificate. A FadeHost web address on 443 meets that as it is.
 
 ## Make it yours
 
-Everything the bot does is in `src/commands.js`. Add a command:
+The menu and button handlers are in `src/commands.js`; the 50 daily messages are in `src/messages.js`; scheduling is in `index.js`. Add a command:
 
 ```js
 bot.command("weather", (ctx) => ctx.reply("Sunny."))
