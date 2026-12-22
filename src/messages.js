@@ -4,7 +4,7 @@ export const dailyMessages = [
   "Если бы тепло можно было отправить словами, я бы посылал тебе его каждую минуту. ☀️",
   "Ты заслуживаешь нежности, спокойствия и самых добрых событий. 🌷",
   "Мне нравится мысль, что где-то в этом мире есть ты — такая особенная и неповторимая. ❤️",
-  "Пусть сегодняшний день будет к тебе бережным. А я мысленно送 тебе самые тёплые объятия. 🤗",
+  "Пусть сегодняшний день будет к тебе бережным. А я мысленно отправляю тебе самые тёплые объятия. 🤗",
   "Некоторые люди становятся любимой частью мыслей. Ты именно такой человек. 💗",
   "Желаю тебе сегодня маленького чуда, искреннего смеха и лёгкости на душе. ✨",
   "Даже на расстоянии можно подарить тепло — достаточно одного искреннего сообщения. 💌",
@@ -51,8 +51,14 @@ export const dailyMessages = [
   "И последнее на сегодня: улыбайся, мечтай и не забывай, что ты по-настоящему особенная. 💌"
 ];
 
-export function dailyMessageFor(date = new Date()) {
+export function moscowDate() {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Moscow", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return new Date(Date.UTC(Number(values.year), Number(values.month) - 1, Number(values.day), 12));
+}
+
+export function dailyMessageFor(date = moscowDate()) {
   const start = Date.UTC(2026, 11, 22);
-  const day = Math.floor((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - start) / 86400000);
+  const day = Math.floor((Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) - start) / 86400000);
   return dailyMessages[((day % dailyMessages.length) + dailyMessages.length) % dailyMessages.length];
 }
