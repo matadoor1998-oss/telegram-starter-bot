@@ -9,7 +9,7 @@
 // Handlers live in src/commands.js. This file only wires things up.
 
 import http from "node:http"
-import { Bot, webhookCallback } from "grammy"
+import { Bot, InlineKeyboard, webhookCallback } from "grammy"
 import { registerCommands } from "./src/commands.js"
 
 const token = process.env.TELEGRAM_BOT_TOKEN
