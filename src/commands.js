@@ -1,4 +1,5 @@
 import { InlineKeyboard } from "grammy"
+import { dailyMessageFor } from "./messages.js"
 
 const mainMenu = () =>
   new InlineKeyboard()
