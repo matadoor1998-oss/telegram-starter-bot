@@ -2,6 +2,12 @@ import { InlineKeyboard } from "grammy"
 import { dailyMessageFor, moscowDate } from "./messages.js"
 import { addEvent, getState } from "./store.js"
 
+// Единая нежно-розовая романтическая тема.
+// Telegram не позволяет менять оформление приложения, поэтому используем
+// собственную обложку, подписи и единый стиль сообщений.
+const COVER_PHOTO = "https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1200&q=85"
+const HOME_CAPTION = "💕 НАША МАЛЕНЬКАЯ ВСЕЛЕННАЯ 💕\n\nМесто, где каждый день тебя ждут нежность, тёплые слова и маленькие сюрпризы.\n\nВыбери настроение ниже 🌷"
+
 const mainMenu = () =>
   new InlineKeyboard()
     .text("💌 Секретное послание", "daily_letter")
@@ -14,11 +20,17 @@ const mainMenu = () =>
     .row()
     .text("🌙 Доброй ночи", "goodnight")
     .row()
-    .text("🥺 Наши обиды", "hurt_menu")
+    .text("🥺 Наши чувства", "hurt_menu")
     .row()
     .text("📖 Наша история", "history")
 
-const backMenu = () => new InlineKeyboard().text("❤️ На главную", "home")
+const backMenu = () => new InlineKeyboard().text("💗 Вернуться в нашу вселенную", "home")
+
+const sendHome = (ctx) =>
+  ctx.replyWithPhoto(COVER_PHOTO, {
+    caption: HOME_CAPTION,
+    reply_markup: mainMenu(),
+  })
 
 const hurtMenu = () =>
   new InlineKeyboard()
@@ -53,7 +65,8 @@ async function sendHistory(ctx) {
     ? recent.map((event) => `• ${dateLabel(event.at)} — ${event.label}`).join("\n")
     : "Пока здесь пусто. Пусть в нашей истории будет больше тёплых моментов. ❤️"
   const text = [
-    "📖 Наша история",
+    "📖 НАША ИСТОРИЯ",
+    "━━━━━━━━━━━━━━",
     "",
     `😢 Ссор: ${state.fights}`,
     `💔 Ситуаций, когда было обидно: ${state.hurts}`,
@@ -70,26 +83,22 @@ async function sendHistory(ctx) {
 export function registerCommands(bot) {
   bot.callbackQuery("daily_letter", async (ctx) => {
     await ctx.answerCallbackQuery()
-    await ctx.reply(`💌 Секретное послание\n\n${dailyMessageFor(moscowDate())}`, {
+    await ctx.replyWithPhoto(COVER_PHOTO, {
+      caption: `💌 ТВОЁ СЕКРЕТНОЕ ПОСЛАНИЕ\n━━━━━━━━━━━━━━\n\n${dailyMessageFor(moscowDate())}\n\nС теплом и нежностью ❤️`,
       reply_markup: backMenu(),
     })
   })
 
-  bot.command("start", (ctx) =>
-    ctx.reply(
-      "❤️ Для Любови ❤️\nМаленькие радости каждый день\n\nПривет, Любовь! 🌷 Я приготовил для тебя маленькие знаки внимания. Выбирай настроение в меню — каждая кнопка откроет отдельное послание:",
-      { reply_markup: mainMenu() },
-    ),
-  )
+  bot.command("start", async (ctx) => {
+    await sendHome(ctx)
+  })
 
-  bot.command("menu", (ctx) =>
-    ctx.reply("❤️ Для Любови ❤️\nМаленькие радости каждый день", {
-      reply_markup: mainMenu(),
-    }),
-  )
+  bot.command("menu", async (ctx) => {
+    await sendHome(ctx)
+  })
 
   bot.command("help", (ctx) =>
-    ctx.reply("Команды бота:\n/start или /menu — открыть меню\n/history — наша история и статистика\n/id — показать Chat ID для настройки ежедневных писем."),
+    ctx.reply("💕 Команды нашего уголка:\n/start или /menu — открыть красивое меню\n/history — наша история и статистика\n/id — показать Chat ID для настройки ежедневных писем."),
   )
 
   bot.command("id", (ctx) =>
@@ -100,9 +109,7 @@ export function registerCommands(bot) {
 
   bot.callbackQuery("home", async (ctx) => {
     await ctx.answerCallbackQuery()
-    await ctx.reply("❤️ Для Любови ❤️\nМаленькие радости каждый день", {
-      reply_markup: mainMenu(),
-    })
+    await sendHome(ctx)
   })
 
   bot.callbackQuery("history", async (ctx) => {
@@ -113,7 +120,7 @@ export function registerCommands(bot) {
   bot.callbackQuery("compliment", async (ctx) => {
     await ctx.answerCallbackQuery()
     await ctx.reply(pick([
-      "Ты умеешь делать обычный день особенным. ❤️",
+      "🌷 Ты умеешь делать обычный день особенным. ❤️",
       "Твоя улыбка — маленькое чудо, которое хочется видеть каждый день. 🌷",
       "В тебе есть что-то такое, от чего на душе становится теплее. 💗",
       "Ты прекрасна не только внешне — у тебя особенная душа. 🌹",
@@ -148,7 +155,7 @@ export function registerCommands(bot) {
   bot.callbackQuery("goodnight", async (ctx) => {
     await ctx.answerCallbackQuery()
     await ctx.reply(pick([
-      "Спокойной ночи, Любовь. 🌙 Пусть тебе приснятся самые добрые сны. Отдыхай и помни, что ты очень дорога. ❤️",
+      "🌙 Спокойной ночи, Любовь. Пусть тебе приснятся самые добрые сны. Отдыхай и помни, что ты очень дорога. ❤️",
       "Пусть ночь подарит тебе спокойствие, а утро встретит улыбкой. Сладких снов. 🌹",
       "Закрывай глазки и отпускай все тревоги. Завтра будет новый день и новые поводы для радости. 💗",
     ]), { reply_markup: backMenu() })
@@ -158,7 +165,7 @@ export function registerCommands(bot) {
     await ctx.answerCallbackQuery()
     const state = await getState()
     await ctx.reply(
-      `🥺 Наши чувства важны\n\n😢 Ссор: ${state.fights} • 💔 Обид: ${state.hurts} • 🌹 Примирений: ${state.reconciliations}\n\nДаже если что-то пошло не так, давай постараемся услышать друг друга. ❤️`,
+      `🥺 НАШИ ЧУВСТВА ВАЖНЫ\n━━━━━━━━━━━━━━\n\n😢 Ссор: ${state.fights} • 💔 Обид: ${state.hurts} • 🌹 Примирений: ${state.reconciliations}\n\nДаже если что-то пошло не так, давай постараемся услышать друг друга. ❤️`,
       { reply_markup: hurtMenu() },
     )
   })
