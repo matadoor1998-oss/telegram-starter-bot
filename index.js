@@ -23,6 +23,38 @@ const bot = new Bot(token)
 
 registerCommands(bot)
 
+const loveChatId = process.env.LOVE_CHAT_ID
+
+function scheduleDailyLetter() {
+  if (!loveChatId) {
+    console.log("[letters] LOVE_CHAT_ID is not set; daily delivery is paused")
+    return
+  }
+  const scheduleNext = () => {
+    const now = new Date()
+    const moscowNow = new Date(now.toLocaleString("en-US", { timeZone: "Europe/Moscow" }))
+    const next = new Date(moscowNow)
+    next.setHours(9, 0, 0, 0)
+    if (next <= moscowNow) next.setDate(next.getDate() + 1)
+    const delay = next.getTime() - moscowNow.getTime()
+    setTimeout(async () => {
+      try {
+        await bot.api.sendMessage(loveChatId, "💌 Для тебя приготовлено новое секретное послание. Нажми на кнопку, чтобы открыть его:", {
+          reply_markup: new InlineKeyboard().text("💌 Открыть моё послание", "daily_letter"),
+        })
+        console.log("[letters] daily notification sent")
+      } catch (err) {
+        console.error("[letters] could not send daily notification:", err?.description ?? err?.message ?? err)
+      }
+      scheduleNext()
+    }, delay)
+  }
+  scheduleNext()
+  console.log("[letters] daily delivery scheduled for 09:00 Europe/Moscow")
+}
+
+scheduleDailyLetter()
+
 bot.catch((err) => {
   console.error("[bot] error while handling an update:", err.error ?? err)
 })
