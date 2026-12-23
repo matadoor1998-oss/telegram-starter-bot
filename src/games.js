@@ -319,7 +319,7 @@ function gameMenu(ctx) {
   }
   kb.text("📊 Счёт", "game_scores").row()
     .text("🌟 Игра дня", "game_daily").row()
-    .text("💗 В главное меню", "home")
+    .text("🏠 Главное меню", "home")
   return kb
 }
 function scoreKey(ctx) { return chatId(ctx) }
@@ -328,8 +328,7 @@ function getScore(ctx) {
 }
 function scoreText(ctx) {
   const s = getScore(ctx)
-  return "🏆 ТАБЛИЦА СЧЁТА\n━━━━━━━━━━━━━━\n\nМохаммад: " + s.Mohammad +
-    " очков\nЛюбовь: " + s.Love + " очков\n\n🤝 Общих очков: " + s.team
+  return "🏆 DUO LEADERBOARD\n━━━━━━━━━━━━━━━━━━\n\n🥇 Мохаммад  ·  " + s.Mohammad + " очков\n🥈 Любовь  ·  " + s.Love + " очков\n\n🤝 Командный счёт  ·  " + s.team
 }
 function roundKeyboard(key, mode, turn) {
   const kb = new InlineKeyboard()
