@@ -2,6 +2,7 @@ import { InlineKeyboard } from "grammy"
 import { dailyMessageFor, moscowDate } from "./messages.js"
 import { addEvent, addQuestProgress, getState } from "./store.js"
 import { extraTopics, extraCompliments, extraLoveWords, extraDates, extraChallenges } from "./extra-content.js"
+import { registerGames } from "./games.js"
 
 // Единая нежно-розовая романтическая тема.
 // Telegram не позволяет менять оформление приложения, поэтому используем
@@ -18,6 +19,8 @@ const mainMenu = () =>
     .text("💬 Тема для двоих", "topic")
     .row()
     .text("✨ Задание дня", "daily_challenge")
+    .row()
+    .text("🎮 Игры для двоих", "games_menu")
     .row()
     .text("🎲 Идея свидания", "date_idea")
     .row()
@@ -270,6 +273,7 @@ async function sendHistory(ctx) {
 }
 
 export function registerCommands(bot) {
+  registerGames(bot)
   bot.callbackQuery("daily_letter", async (ctx) => {
     await ctx.answerCallbackQuery()
     await ctx.replyWithPhoto(COVER_PHOTO, {
