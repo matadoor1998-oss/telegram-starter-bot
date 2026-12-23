@@ -185,9 +185,29 @@ function menu() {
   kb.text("🌟 Игра дня", "game_daily").row().text("💗 В главное меню", "home")
   return kb
 }
-function again(key) {
-  return new InlineKeyboard().text("🎲 Ещё раунд", "game_" + key).row()
-    .text("🎮 Все игры", "games_menu").row().text("💗 В главное меню", "home")
+const sessions = new Map()
+function sessionId(ctx, key) {
+  return String(ctx.chat?.id ?? ctx.from.id) + ":" + key
+}
+function playerName(turn) {
+  return turn === 0 ? "Мохаммад" : "Любовь"
+}
+function turnKeyboard(key, turn) {
+  return new InlineKeyboard()
+    .text("✅ Ответил(а) " + playerName(turn) + " — передать ход", "game_turn_" + key + "_" + turn).row()
+    .text("🎲 Следующий раунд", "game_" + key).row()
+    .text("🎮 Все игры", "games_menu").row()
+    .text("💗 В главное меню", "home")
+}
+function showRound(ctx, key, question, title = labels[key]) {
+  const id = sessionId(ctx, key)
+  const previous = sessions.get(id)
+  const turn = previous ? 1 - previous.turn : 0
+  sessions.set(id, { turn, question, title })
+  return ctx.reply(title + "\\n━━━━━━━━━━━━━━\\n\\n" + question +
+    "\\n\\n🎤 Сейчас отвечает: " + playerName(turn) +
+    "\\n\\nПосле ответа нажмите кнопку, чтобы передать ход второму игроку. ❤️",
+    { reply_markup: turnKeyboard(key, turn) })
 }
 export function registerGames(bot) {
   bot.callbackQuery("games_menu", async (ctx) => {
@@ -198,6 +218,23 @@ export function registerGames(bot) {
     await ctx.answerCallbackQuery()
     const key = dailyKey()
     await ctx.reply("🌟 ИГРА ДНЯ\n" + labels[key] + "\n━━━━━━━━━━━━━━\n\n" + fresh(key), { reply_markup: again(key) })
+  })
+  bot.callbackQuery(/^game_turn_(truth|who|know|wish|emoji|choose|action|memory|association|story|speed|alphabet|future)_([01])$/, async (ctx) => {
+    const key = ctx.match[1]
+    const pressedTurn = Number(ctx.match[2])
+    const id = sessionId(ctx, key)
+    const session = sessions.get(id)
+    await ctx.answerCallbackQuery()
+    if (!session || session.turn !== pressedTurn) {
+      return ctx.answerCallbackQuery({ text: "Сейчас ход другого игрока ❤️", show_alert: true })
+    }
+    const nextTurn = 1 - pressedTurn
+    session.turn = nextTurn
+    sessions.set(id, session)
+    await ctx.editMessageText(session.title + "\\n━━━━━━━━━━━━━━\\n\\n" + session.question +
+      "\\n\\n🎤 Сейчас отвечает: " + playerName(nextTurn) +
+      "\\n\\nОтлично! Теперь очередь второго игрока. ❤️",
+      { reply_markup: turnKeyboard(key, nextTurn) })
   })
   for (const key of keys) {
     bot.callbackQuery("game_" + key, async (ctx) => {
