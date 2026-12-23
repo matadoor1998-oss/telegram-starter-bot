@@ -12,6 +12,35 @@ if (!token) {
 const mode = (process.env.TELEGRAM_MODE || "polling").trim().toLowerCase()
 const bot = new Bot(token)
 
+// Добавляем кнопку возврата в главное меню ко всем сообщениям с действиями.
+function addHomeButton(options = {}) {
+  const next = { ...options }
+  const markup = next.reply_markup
+  const rows = Array.isArray(markup?.inline_keyboard)
+    ? markup.inline_keyboard.map((row) => [...row])
+    : []
+  const alreadyHasHome = rows.some((row) => row.some((button) => button.callback_data === "home"))
+  if (!alreadyHasHome) rows.push([{ text: "🏠 Главное меню", callback_data: "home" }])
+  next.reply_markup = { inline_keyboard: rows }
+  return next
+}
+
+// Покрываем как обычные ответы обработчиков, так и сообщения второму участнику.
+const originalSendMessage = bot.api.sendMessage.bind(bot.api)
+bot.api.sendMessage = (chatId, text, options = {}) =>
+  originalSendMessage(chatId, text, addHomeButton(options))
+const originalSendPhoto = bot.api.sendPhoto.bind(bot.api)
+bot.api.sendPhoto = (chatId, photo, options = {}) =>
+  originalSendPhoto(chatId, photo, addHomeButton(options))
+
+bot.use(async (ctx, next) => {
+  const originalReply = ctx.reply.bind(ctx)
+  ctx.reply = (text, options = {}) => originalReply(text, addHomeButton(options))
+  const originalReplyWithPhoto = ctx.replyWithPhoto.bind(ctx)
+  ctx.replyWithPhoto = (photo, options = {}) => originalReplyWithPhoto(photo, addHomeButton(options))
+  return next()
+})
+
 // Доступ к боту только для двух владельцев.
 const ALLOWED_USER_IDS = new Set([2003972163, 1692935684])
 
