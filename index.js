@@ -10,6 +10,27 @@ if (!token) {
 
 const mode = (process.env.TELEGRAM_MODE || "polling").trim().toLowerCase()
 const bot = new Bot(token)
+
+// Доступ к боту только для двух владельцев.
+const ALLOWED_USER_IDS = new Set([2003972163, 1692935684])
+
+bot.use(async (ctx, next) => {
+  const userId = ctx.from?.id
+  if (userId && ALLOWED_USER_IDS.has(userId)) {
+    return next()
+  }
+
+  // Не даём посторонним пользоваться командами и inline-кнопками.
+  if (ctx.callbackQuery) {
+    await ctx.answerCallbackQuery({
+      text: "🔒 Этот бот доступен только Мохаммаду и Любови.",
+      show_alert: true,
+    }).catch(() => {})
+  } else if (ctx.chat) {
+    await ctx.reply("🔒 Извините, этот бот предназначен только для Мохаммада и Любови.").catch(() => {})
+  }
+})
+
 registerCommands(bot)
 
 const loveChatId = process.env.LOVE_CHAT_ID
