@@ -40,7 +40,7 @@ const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
 const initData=tg?.initData||"";
 const headers={"x-telegram-init-data":initData};
 const $=id=>document.getElementById(id);
-const video=$("video");let currentId=null,lastUpdate=0,suppress=false,searchPage=1;
+const video=$("video");let currentId=null,lastUpdate=0,suppress=false,searchPage=1,pendingRoomState=null;
 async function api(url,options={}){const r=await fetch(url,{...options,headers:{...headers,...(options.headers||{})}});const d=await r.json();if(!r.ok)throw new Error(d.error||"Ошибка запроса");return d}
 function status(t){$("status").textContent=t}
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -52,10 +52,11 @@ $("results").addEventListener("click",e=>{const card=e.target.closest("[data-id]
 $("searchBtn").onclick=()=>search($("query").value.trim());$("query").addEventListener("keydown",e=>{if(e.key==="Enter")search($("query").value.trim())});
 document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const q=b.dataset.q;$("query").value=q;search(q)});
 $("playBtn").onclick=async()=>{await video.play().catch(()=>{});await update("play")};$("pauseBtn").onclick=async()=>{video.pause();await update("pause")};$("backBtn").onclick=()=>$("playerPanel").hidden=true;
+video.addEventListener("loadedmetadata",()=>{if(!pendingRoomState)return;const r=pendingRoomState;pendingRoomState=null;suppress=true;video.currentTime=Math.max(0,Number(r.position)||0);if(r.playing)video.play().catch(()=>{});else video.pause();suppress=false;});
 video.addEventListener("pause",()=>{if(!suppress&&currentId)update("pause")});
 video.addEventListener("play",()=>{if(!suppress&&currentId)update("play")});
 video.addEventListener("seeked",()=>{if(!suppress&&currentId)update("seek")});
-async function sync(){try{const r=await api("/api/cinema/room");if(!r.identifier)return;if(r.identifier!==currentId){const item=await api("/api/cinema/item/"+encodeURIComponent(r.identifier));currentId=r.identifier;$("playerPanel").hidden=false;$("playingTitle").textContent=item.title;video.src=item.source;video.load();}
+async function sync(){try{const r=await api("/api/cinema/room");if(!r.identifier)return;if(r.identifier!==currentId){const item=await api("/api/cinema/item/"+encodeURIComponent(r.identifier));currentId=r.identifier;$("playerPanel").hidden=false;$("playingTitle").textContent=item.title;video.src=item.source;pendingRoomState=r;video.load();}
 if(r.updatedAt>lastUpdate){lastUpdate=r.updatedAt;const drift=Math.abs((video.currentTime||0)-r.position);suppress=true;if(video.readyState>=1&&drift>2)video.currentTime=r.position;if(r.playing){await video.play().catch(()=>{});}else if(!video.paused)video.pause();suppress=false;$("roomStatus").textContent="Общая комната активна · синхронизация включена ❤️";}}catch(e){suppress=false;$("roomStatus").textContent=e.message}}
 if(!initData){status("Откройте мини-кинотеатр через кнопку в вашем приватном Telegram-боте.");}
 else{search();sync();setInterval(sync,1800);}
