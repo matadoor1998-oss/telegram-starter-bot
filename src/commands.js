@@ -287,8 +287,8 @@ async function sendHistory(ctx) {
 }
 
 export function registerCommands(bot) {
-  registerGames(bot)
   registerCinema(bot)
+  registerGames(bot)
   bot.callbackQuery("daily_letter", async (ctx) => {
     await ctx.answerCallbackQuery()
     await ctx.replyWithPhoto(COVER_PHOTOS.daily_letter, {
