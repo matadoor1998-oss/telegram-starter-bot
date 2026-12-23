@@ -1,6 +1,7 @@
 import { InlineKeyboard } from "grammy"
 import { dailyMessageFor, moscowDate } from "./messages.js"
 import { addEvent, addQuestProgress, getState } from "./store.js"
+import { extraTopics, extraCompliments, extraLoveWords, extraDates, extraChallenges } from "./extra-content.js"
 
 // Единая нежно-розовая романтическая тема.
 // Telegram не позволяет менять оформление приложения, поэтому используем
@@ -55,6 +56,21 @@ const hurtMenu = () =>
     .text("↩️ Назад", "home")
 
 const pick = (items) => items[Math.floor(Math.random() * items.length)]
+
+// Перемешиваем библиотеку и выдаём каждый вариант один раз, пока список не закончится.
+const contentPools = new Map()
+function pickFresh(category, items) {
+  let pool = contentPools.get(category)
+  if (!pool || pool.length === 0) {
+    pool = [...items]
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[pool[i], pool[j]] = [pool[j], pool[i]]
+    }
+    contentPools.set(category, pool)
+  }
+  return pool.pop()
+}
 
 
 const dateIdeas = [
@@ -291,7 +307,7 @@ export function registerCommands(bot) {
 
   bot.callbackQuery("compliment", async (ctx) => {
     await ctx.answerCallbackQuery()
-    await ctx.reply(pick(compliments), { reply_markup: backMenu() })
+    await ctx.reply(pickFresh("compliments", [...compliments, ...extraCompliments]), { reply_markup: backMenu() })
   })
 
   bot.callbackQuery("daily_challenge", async (ctx) => {
@@ -305,19 +321,19 @@ export function registerCommands(bot) {
   bot.callbackQuery("date_idea", async (ctx) => {
     await ctx.answerCallbackQuery()
     await ctx.reply(
-      `🎲 ИДЕЯ ДЛЯ ВАШЕГО СВИДАНИЯ\n━━━━━━━━━━━━━━\n\n${pick(dateIdeas)}\n\nГлавное — быть рядом и создавать свои воспоминания. 💗`,
+      `🎲 ИДЕЯ ДЛЯ ВАШЕГО СВИДАНИЯ\n━━━━━━━━━━━━━━\n\n${pickFresh("dates", [...dateIdeas, ...extraDates])}\n\nГлавное — быть рядом и создавать свои воспоминания. 💗`,
       { reply_markup: dateIdeaKeyboard() },
     )
   })
 
   bot.callbackQuery("topic", async (ctx) => {
     await ctx.answerCallbackQuery()
-    await ctx.reply(pick(topics), { reply_markup: backMenu() })
+    await ctx.reply(pickFresh("topics", [...topics, ...extraTopics]), { reply_markup: backMenu() })
   })
 
   bot.callbackQuery("romance", async (ctx) => {
     await ctx.answerCallbackQuery()
-    await ctx.reply(pick(romanceWords), { reply_markup: backMenu() })
+    await ctx.reply(pickFresh("romance", [...romanceWords, ...extraLoveWords]), { reply_markup: backMenu() })
   })
 
   bot.callbackQuery("goodnight", async (ctx) => {
