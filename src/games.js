@@ -147,17 +147,154 @@ const pools = {
     "Как вы хотите отмечать важные даты?",
     "Какое приключение должно обязательно появиться в вашей общей истории?"
   ]
-}
+,
+  trivia: [
+    "Как называется столица Австралии? Ответ: Канберра.",
+    "Сколько планет в Солнечной системе? Ответ: 8.",
+    "Какой океан самый большой? Ответ: Тихий.",
+    "Какой химический символ у золота? Ответ: Au.",
+    "Сколько сторон у шестиугольника? Ответ: 6.",
+    "Какое животное самое быстрое на суше? Ответ: гепард.",
+    "В какой стране находится город Киото? Ответ: Япония.",
+    "Сколько минут в двух часах? Ответ: 120.",
+    "Как называется самая высокая гора мира над уровнем моря? Ответ: Эверест.",
+    "Какой язык программирования назван в честь комедийного шоу? Ответ: Python.",
+    "Как называется боязнь пауков? Ответ: арахнофобия.",
+    "Какой газ растения поглощают при фотосинтезе? Ответ: углекислый газ."
+  ],
+  emoji_movies: [
+    "🦁👑 — Угадай мультфильм.",
+    "🚢🧊💔 — Угадай фильм.",
+    "🧙‍♂️⚡🏰 — Угадай франшизу.",
+    "🕷️🧑🏙️ — Угадай супергероя.",
+    "🦖🏝️🚙 — Угадай фильм.",
+    "👽🚲🌕 — Угадай фильм.",
+    "🐠🔍🌊 — Угадай мультфильм.",
+    "❄️👸⛄ — Угадай мультфильм.",
+    "🏴‍☠️⚓💀 — Угадай кинофраншизу.",
+    "🐼🥋🏯 — Угадай мультфильм."
+  ],
+  charades: [
+    "Изобрази без слов человека, который опаздывает на автобус.",
+    "Покажи животное, а второй игрок должен угадать его.",
+    "Изобрази робота, который впервые пробует лимон.",
+    "Покажи сцену из фильма без единого звука.",
+    "Изобрази человека, который увидел огромного паука.",
+    "Покажи профессию жестами за 30 секунд.",
+    "Изобрази слона на льду.",
+    "Покажи эмоцию «я забыл, зачем пришёл в комнату»."
+  ],
+  riddles: [
+    "Что становится мокрым, пока сушит? Ответ: полотенце.",
+    "Чем больше из неё берёшь, тем больше она становится. Что это? Ответ: яма.",
+    "Что принадлежит тебе, но другие используют чаще? Ответ: твоё имя.",
+    "У чего есть города, но нет домов; реки, но нет воды? Ответ: карта.",
+    "Что можно сломать, даже не прикасаясь? Ответ: обещание.",
+    "Что всегда перед тобой, но ты этого не видишь? Ответ: будущее.",
+    "У какого месяца 28 дней? Ответ: у каждого.",
+    "Что поднимается вверх, когда дождь идёт вниз? Ответ: зонт."
+  ],
+  would_you_rather: [
+    "Всегда говорить только шёпотом или всегда петь вместо речи?",
+    "Неделю жить без телефона или неделю без сладкого?",
+    "Уметь летать, но только со скоростью ходьбы, или быть невидимым на 10 секунд?",
+    "Сражаться с одной уткой размером с лошадь или со ста лошадьми размером с утку?",
+    "Всегда опаздывать на 10 минут или приходить на час раньше?",
+    "Есть только пиццу месяц или никогда больше не есть пиццу?",
+    "Читать мысли животных или понимать все языки мира?",
+    "Жить без музыки или без фильмов?"
+  ],
+  meme_battle: [
+    "Придумай подпись к ситуации: ты открыл холодильник в пятый раз за 10 минут.",
+    "Как назвать фильм о человеке, который нажал «ещё 5 минут» и проспал?",
+    "Придумай самый смешной статус для понедельника.",
+    "Озвучь мысли кота, который уронил стакан и смотрит на тебя.",
+    "Придумай рекламный слоган для обычной картошки.",
+    "Как бы называлась реалити-программа о вашей повседневной жизни?",
+    "Придумай оправдание, почему ты съел последний кусок.",
+    "Составь смешное объявление о поиске пропавшего носка."
+  ],
+  detective: [
+    "Человек вошёл в кафе, попросил стакан воды. Бармен внезапно направил на него фонарик. Человек сказал «спасибо» и ушёл. Почему? Ответ: у него была икота, его испугали.",
+    "Мужчина смотрит на фото и говорит: «У меня нет братьев и сестёр, но отец этого человека — сын моего отца». Кто на фото? Ответ: его сын.",
+    "В комнате нашли лужу воды и разбитое стекло. Рядом никого. Что произошло? Ответ: разбился аквариум.",
+    "Человек живёт на 20-м этаже, но обычно едет лифтом до 10-го и идёт пешком. В дождь едет до 20-го. Почему? Ответ: он невысокого роста и достаёт до верхней кнопки зонтом.",
+    "Два человека сыграли пять партий в шахматы. Каждый выиграл три. Как? Ответ: они играли не друг с другом."
+  ],
+  word_duel: [
+    "Назовите по очереди животных на последнюю букву предыдущего слова. Кто задумался дольше 5 секунд — проиграл раунд.",
+    "Назовите по очереди города. Нельзя повторять уже названные.",
+    "За минуту назовите как можно больше слов на букву «К».",
+    "Составьте цепочку: фильм — актёр — другой фильм с этим актёром.",
+    "Назовите по очереди блюда, не повторяясь.",
+    "Скажите слово, начинающееся на последнюю букву слова соперника. Повтор запрещён."
+  ],
+  tournament: [
+    "Раунд камень–ножницы–бумага! Одновременно отправьте свой выбор в чат и сравните.",
+    "Угадайте число от 1 до 10. Каждый пишет свой вариант — побеждает тот, кто ближе к загаданному 7.",
+    "Блиц: назовите по очереди 5 стран за 15 секунд.",
+    "Кто быстрее назовёт 3 фильма с одним и тем же актёром?",
+    "Соревнование на память: прочитайте 10 слов, закройте сообщение и повторите их через минуту."
+  ],
+  wheel: [
+    "🎡 Скажи скороговорку три раза быстро.",
+    "🎡 Придумай танец на 10 секунд.",
+    "🎡 Говори следующие два раунда голосом диктора.",
+    "🎡 Нарисуй закрытыми глазами кота.",
+    "🎡 Назови 10 вещей синего цвета за 20 секунд.",
+    "🎡 Расскажи историю, используя слова «арбуз», «космос» и «такси».",
+    "🎡 Изобрази известную личность, пока второй угадывает.",
+    "🎡 Следующие 60 секунд отвечай только вопросами."
+  ],
+  attention: [
+    "Запомните последовательность: 4–9–2–7–1. Теперь назовите её в обратном порядке.",
+    "Сколько букв «А» в слове «АБРАКАДАБРА»? Ответ: 5.",
+    "Что тяжелее: килограмм железа или килограмм пуха? Ответ: одинаково.",
+    "Назови три предмета на столе, не глядя на него.",
+    "Найди лишнее: яблоко, груша, морковь, персик. Ответ: морковь.",
+    "Сколько раз можно вычесть 5 из 25? Ответ: один раз.",
+    "Продолжи ряд: 2, 4, 8, 16, ... Ответ: 32.",
+    "Что можно увидеть с закрытыми глазами? Ответ: сон."
+  ],
+  music_guess: [
+    "Исполнитель: Queen. Угадайте известную песню по подсказке: гимн, который часто поют на стадионах.",
+    "Исполнитель: ABBA. Подсказка: песня о танцах и пятничном вечере.",
+    "Исполнитель: Michael Jackson. Подсказка: знаменитая песня о лунной походке.",
+    "Исполнитель: The Beatles. Подсказка: песня с просьбой оставить себя в покое и позволить жить.",
+    "Исполнитель: Adele. Подсказка: песня о приветствии из прошлого.",
+    "Исполнитель: Nirvana. Подсказка: песня, в названии которой говорится о подростковом духе.",
+    "Исполнитель: Ed Sheeran. Подсказка: песня о форме любви и танце.",
+    "Исполнитель: Luis Fonsi. Подсказка: мировой испаноязычный хит с ритмом реггетон."
+  ],
+  guess_who: [
+    "Я — детектив, живущий на Бейкер-стрит. Кто я? Ответ: Шерлок Холмс.",
+    "Я — волшебник со шрамом-молнией. Кто я? Ответ: Гарри Поттер.",
+    "Я — супергерой, дружелюбный сосед. Кто я? Ответ: Человек-паук.",
+    "Я — мышонок в красных шортах, символ студии Disney. Кто я? Ответ: Микки Маус.",
+    "Я — капитан пиратов с необычной походкой. Кто я? Ответ: Джек Воробей.",
+    "Я — жёлтый герой, живущий в ананасе под водой. Кто я? Ответ: Губка Боб."
+  ]
+};
+
 
 const labels = {
   truth: "💗 Правда или вопрос", who: "😂 Кто из нас?", know: "🧠 Знаешь ли ты меня?",
   wish: "🔮 Угадай желание", emoji: "🎭 Угадай по эмодзи", choose: "⚖️ Что выберешь?",
   action: "🔥 Выполни задание", memory: "📸 Угадай воспоминание", association: "💭 Ассоциации",
   story: "📖 История по очереди", speed: "⚡ Быстрый раунд", alphabet: "🔤 Игра в слова",
-  future: "🌠 Наше будущее"
+  future: "🌠 Наше будущее",
+  trivia: "🧠 Битва умов", emoji_movies: "🎬 Фильмы по эмодзи", charades: "🎭 Крокодил",
+  riddles: "🧩 Загадки", would_you_rather: "⚖️ Что выберешь?", meme_battle: "🤣 Мем-батл",
+  detective: "🕵️ Детектив", word_duel: "🔤 Словесная дуэль", tournament: "🏆 Турнир",
+  wheel: "🎡 Колесо безумия", attention: "👀 Найди отличие и проверь внимание",
+  music_guess: "🎵 Угадай песню", guess_who: "🎭 Кто я?"
 }
 const keys = Object.keys(pools)
 const used = new Map()
+const sessions = new Map()
+const scores = new Map()
+const modes = new Map()
+
 function fresh(key) {
   let list = used.get(key)
   if (!list || !list.length) {
@@ -175,71 +312,105 @@ function dailyKey() {
   const day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000)
   return keys[((day % keys.length) + keys.length) % keys.length]
 }
-function menu() {
+function chatId(ctx) { return String(ctx.chat?.id ?? ctx.from.id) }
+function sessionId(ctx, key) { return chatId(ctx) + ":" + key }
+function playerName(turn) { return turn === 0 ? "Мохаммад" : "Любовь" }
+function modeFor(ctx) { return modes.get(chatId(ctx)) || "competitive" }
+
+function gameMenu(ctx) {
   const kb = new InlineKeyboard()
+    .text(modeFor(ctx) === "competitive" ? "🏆 Соревнование ✓" : "🏆 Соревнование", "game_mode_competitive")
+    .text(modeFor(ctx) === "cooperative" ? "🤝 Вместе ✓" : "🤝 Вместе", "game_mode_cooperative")
+    .row()
   for (let i = 0; i < keys.length; i += 2) {
     kb.text(labels[keys[i]], "game_" + keys[i])
     if (keys[i + 1]) kb.text(labels[keys[i + 1]], "game_" + keys[i + 1])
     kb.row()
   }
-  kb.text("🌟 Игра дня", "game_daily").row().text("💗 В главное меню", "home")
+  kb.text("📊 Счёт", "game_scores").row()
+    .text("🌟 Игра дня", "game_daily").row()
+    .text("💗 В главное меню", "home")
   return kb
 }
-const sessions = new Map()
-function sessionId(ctx, key) {
-  return String(ctx.chat?.id ?? ctx.from.id) + ":" + key
+function scoreKey(ctx) { return chatId(ctx) }
+function getScore(ctx) {
+  return scores.get(scoreKey(ctx)) || { Mohammad: 0, Love: 0, team: 0 }
 }
-function playerName(turn) {
-  return turn === 0 ? "Мохаммад" : "Любовь"
+function scoreText(ctx) {
+  const s = getScore(ctx)
+  return "🏆 ТАБЛИЦА СЧЁТА\n━━━━━━━━━━━━━━\n\nМохаммад: " + s.Mohammad +
+    " очков\nЛюбовь: " + s.Love + " очков\n\n🤝 Общих очков: " + s.team
 }
-function turnKeyboard(key, turn) {
-  return new InlineKeyboard()
-    .text("✅ Ответил(а) " + playerName(turn) + " — передать ход", "game_turn_" + key + "_" + turn).row()
-    .text("🎲 Следующий раунд", "game_" + key).row()
-    .text("🎮 Все игры", "games_menu").row()
-    .text("💗 В главное меню", "home")
+function roundKeyboard(key, mode, turn) {
+  const kb = new InlineKeyboard()
+  if (mode === "competitive") {
+    kb.text("⭐ Очко Мохаммаду", "game_point_m").text("⭐ Очко Любови", "game_point_l").row()
+    kb.text("➡️ Передать ход", "game_next_" + key).row()
+  } else {
+    kb.text("🤝 Мы справились!", "game_team_point").row()
+    kb.text("➡️ Следующий раунд", "game_next_" + key).row()
+  }
+  kb.text("📊 Счёт", "game_scores").text("🎮 Все игры", "games_menu").row()
+    .text("💗 В меню", "home")
+  return kb
 }
-function showRound(ctx, key, question, title = labels[key]) {
+async function showRound(ctx, key, question, title = labels[key]) {
   const id = sessionId(ctx, key)
+  const mode = modeFor(ctx)
   const previous = sessions.get(id)
   const turn = previous ? 1 - previous.turn : 0
-  sessions.set(id, { turn, question, title })
-  return ctx.reply(title + "\\n━━━━━━━━━━━━━━\\n\\n" + question +
-    "\\n\\n🎤 Сейчас отвечает: " + playerName(turn) +
-    "\\n\\nПосле ответа нажмите кнопку, чтобы передать ход второму игроку. ❤️",
-    { reply_markup: turnKeyboard(key, turn) })
+  const session = { turn, question, title, mode, key }
+  sessions.set(id, session)
+  const intro = mode === "competitive"
+    ? "\n\n🏁 Соревновательный режим: отвечайте по очереди. После проверки ответа начислите очко победителю."
+    : "\n\n🤝 Кооперативный режим: решайте вместе и собирайте общие очки."
+  await ctx.reply(title + "\n━━━━━━━━━━━━━━\n\n" + question + intro +
+    (mode === "competitive" ? "\n\n🎤 Первый отвечает: " + playerName(turn) : ""),
+    { reply_markup: roundKeyboard(key, mode, turn) })
 }
 export function registerGames(bot) {
   bot.callbackQuery("games_menu", async (ctx) => {
     await ctx.answerCallbackQuery()
-    await ctx.reply("🎮 НАШИ ИГРЫ ДЛЯ ДВОИХ\n━━━━━━━━━━━━━━\nВыберите игру. В каждой вас ждут разные раунды — вопросы не повторяются, пока не закончится набор. Играйте по очереди и отвечайте честно! ❤️", { reply_markup: menu() })
+    await ctx.reply("🎮 ИГРОВАЯ ЗОНА\n━━━━━━━━━━━━━━\nВыберите режим и игру. В соревновательном режиме вы набираете личные очки, а в совместном — общие. Вопросы перемешиваются и не повторяются, пока не закончатся.", { reply_markup: gameMenu(ctx) })
+  })
+  bot.callbackQuery(/^game_mode_(competitive|cooperative)$/, async (ctx) => {
+    modes.set(chatId(ctx), ctx.match[1])
+    await ctx.answerCallbackQuery({ text: ctx.match[1] === "competitive" ? "🏆 Соревнование включено" : "🤝 Совместная игра включена" })
+    await ctx.editMessageReplyMarkup({ reply_markup: gameMenu(ctx) })
+  })
+  bot.callbackQuery("game_scores", async (ctx) => {
+    await ctx.answerCallbackQuery()
+    await ctx.reply(scoreText(ctx), { reply_markup: new InlineKeyboard().text("🎮 К играм", "games_menu").text("↩️ В меню", "home") })
+  })
+  bot.callbackQuery("game_point_m", async (ctx) => {
+    const s = getScore(ctx); s.Mohammad += 1; scores.set(scoreKey(ctx), s)
+    await ctx.answerCallbackQuery({ text: "Очко Мохаммаду! ⭐" })
+    await ctx.reply(scoreText(ctx), { reply_markup: new InlineKeyboard().text("🎮 Следующий раунд", "games_menu") })
+  })
+  bot.callbackQuery("game_point_l", async (ctx) => {
+    const s = getScore(ctx); s.Love += 1; scores.set(scoreKey(ctx), s)
+    await ctx.answerCallbackQuery({ text: "Очко Любови! ⭐" })
+    await ctx.reply(scoreText(ctx), { reply_markup: new InlineKeyboard().text("🎮 Следующий раунд", "games_menu") })
+  })
+  bot.callbackQuery("game_team_point", async (ctx) => {
+    const s = getScore(ctx); s.team += 1; scores.set(scoreKey(ctx), s)
+    await ctx.answerCallbackQuery({ text: "Общее очко! 🤝" })
+    await ctx.reply(scoreText(ctx), { reply_markup: new InlineKeyboard().text("🎮 Следующий раунд", "games_menu") })
+  })
+  bot.callbackQuery(/^game_next_([a-z_]+)$/, async (ctx) => {
+    await ctx.answerCallbackQuery()
+    const key = ctx.match[1]
+    await showRound(ctx, key, fresh(key))
   })
   bot.callbackQuery("game_daily", async (ctx) => {
     await ctx.answerCallbackQuery()
     const key = dailyKey()
-    await ctx.reply("🌟 ИГРА ДНЯ\n" + labels[key] + "\n━━━━━━━━━━━━━━\n\n" + fresh(key), { reply_markup: again(key) })
+    await showRound(ctx, key, fresh(key), "🌟 ИГРА ДНЯ — " + labels[key])
   })
-  bot.callbackQuery(/^game_turn_(truth|who|know|wish|emoji|choose|action|memory|association|story|speed|alphabet|future)_([01])$/, async (ctx) => {
+  bot.callbackQuery(/^game_([a-z_]+)$/, async (ctx) => {
     const key = ctx.match[1]
-    const pressedTurn = Number(ctx.match[2])
-    const id = sessionId(ctx, key)
-    const session = sessions.get(id)
-    if (!session || session.turn !== pressedTurn) {
-      return ctx.answerCallbackQuery({ text: "Сейчас ход другого игрока ❤️", show_alert: true })
-    }
+    if (!pools[key]) return ctx.answerCallbackQuery()
     await ctx.answerCallbackQuery()
-    const nextTurn = 1 - pressedTurn
-    session.turn = nextTurn
-    sessions.set(id, session)
-    await ctx.editMessageText(session.title + "\\n━━━━━━━━━━━━━━\\n\\n" + session.question +
-      "\\n\\n🎤 Сейчас отвечает: " + playerName(nextTurn) +
-      "\\n\\nОтлично! Теперь очередь второго игрока. ❤️",
-      { reply_markup: turnKeyboard(key, nextTurn) })
+    await showRound(ctx, key, fresh(key))
   })
-  for (const key of keys) {
-    bot.callbackQuery("game_" + key, async (ctx) => {
-      await ctx.answerCallbackQuery()
-      await ctx.reply(labels[key] + "\n━━━━━━━━━━━━━━\n\n" + fresh(key) + "\n\n💞 Отвечайте оба по очереди!", { reply_markup: again(key) })
-    })
-  }
 }
