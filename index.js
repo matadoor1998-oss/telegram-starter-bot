@@ -1,6 +1,7 @@
 import http from "node:http"
 import { Bot, InlineKeyboard, webhookCallback } from "grammy"
 import { registerCommands } from "./src/commands.js"
+import { handleCinemaRequest } from "./src/cinema-web.js"
 
 const token = process.env.TELEGRAM_BOT_TOKEN
 if (!token) {
@@ -111,28 +112,34 @@ async function main() {
   }
   console.log(`[bot] logged in as @${me.username} (${mode} mode)`)
 
-  if (mode === "webhook") {
-    const url = (process.env.WEBHOOK_URL || "").trim().replace(/\/$/, "")
-    if (!url.startsWith("https://")) {
-      console.error("[bot] WEBHOOK_URL is missing or not https.")
-      process.exit(1)
-    }
+  const port = Number(process.env.PORT || 8080)
     const secret = (process.env.WEBHOOK_SECRET || "").trim() || undefined
-    const port = Number(process.env.PORT || 8080)
-    const handle = webhookCallback(bot, "http", { secretToken: secret })
-    http.createServer((req, res) => {
-      if (req.method === "POST" && req.url === "/telegram") return handle(req, res)
+    const webhookUrl = (process.env.WEBHOOK_URL || "").trim().replace(/\/$/, "")
+    const telegramHandler = mode === "webhook" ? webhookCallback(bot, "http", { secretToken: secret }) : null
+    const server = http.createServer(async (req, res) => {
+      if (mode === "webhook" && req.method === "POST" && req.url === "/telegram") {
+        return telegramHandler(req, res)
+      }
+      const handled = await handleCinemaRequest(req, res, token)
+      if (handled) return
       if (req.method === "GET" && req.url === "/") {
-        res.writeHead(200, { "content-type": "text/plain" })
+        res.writeHead(200, { "content-type": "text/plain; charset=utf-8" })
         return res.end(`@${me.username} is running`)
       }
       res.writeHead(404)
       res.end()
-    }).listen(port, () => console.log(`[bot] webhook server listening on port ${port}`))
-    await bot.api.setWebhook(`${url}/telegram`, { secret_token: secret })
-    console.log(`[bot] webhook set to ${url}/telegram`)
-    return
-  }
+    })
+    server.listen(port, () => console.log(`[server] listening on port ${port}`))
+
+    if (mode === "webhook") {
+      if (!webhookUrl.startsWith("https://")) {
+        console.error("[bot] WEBHOOK_URL is missing or not https.")
+        process.exit(1)
+      }
+      await bot.api.setWebhook(`${webhookUrl}/telegram`, { secret_token: secret })
+      console.log(`[bot] webhook set to ${webhookUrl}/telegram`)
+      return
+    }
 
   await bot.api.deleteWebhook().catch(() => {})
   let wait = 20
