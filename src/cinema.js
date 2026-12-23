@@ -5,6 +5,7 @@ const PLAYERS = {
   1692935684: { name: "Любовь", other: 2003972163 },
 }
 const COVER = "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1200&q=85"
+const CINEMA_WEBAPP_URL = process.env.CINEMA_WEBAPP_URL || "https://lubov2003-bot.fadehost.app/cinema/"
 const pendingRoom = new Set()
 
 const films = {
@@ -43,7 +44,8 @@ const genres = {
 }
 
 const homeKeyboard = () => new InlineKeyboard()
-  .text("🍿 Совместный кинотеатр", "cinema_sync").row()
+  .webApp("🍿 Открыть кинотеатр внутри Telegram", CINEMA_WEBAPP_URL).row()
+  .text("🍿 Совместный кинотеатр (ссылка)", "cinema_sync").row()
   .text("🎞️ Каталог фильмов", "cinema_catalog").row()
   .text("🎲 Выбрать фильм случайно", "cinema_random").row()
   .text("🏠 Главное меню", "home")
@@ -81,7 +83,7 @@ export function registerCinema(bot) {
   bot.callbackQuery("cinema_menu", async (ctx) => {
     await ctx.answerCallbackQuery()
     await ctx.replyWithPhoto(COVER, {
-      caption: "🎬 КИНО ВДВОЁМ\n━━━━━━━━━━━━━━━━━━\n\nУстройте уютный вечер: выберите фильм из каталога или откройте общую комнату просмотра.\n\n💗 Один фильм, два пледа и ваше время вместе.",
+      caption: "🎬 КИНО ВДВОЁМ\n━━━━━━━━━━━━━━━━━━\n\nОткройте бесплатную кинотеку прямо в Telegram, найдите фильм или сериал и смотрите одновременно. Для вас двоих — общая комната просмотра.\n\n💗 Один фильм, два пледа и ваше время вместе.",
       reply_markup: homeKeyboard(),
     })
   })
