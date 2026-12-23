@@ -7,6 +7,8 @@ const PLAYERS = {
 const COVER = "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1200&q=85"
 const CINEMA_WEBAPP_URL = process.env.CINEMA_WEBAPP_URL || "https://lubov2003-bot.fadehost.app/cinema/"
 const pendingRoom = new Set()
+const pendingSearch = new Set()
+const searchResults = new Map()
 
 const films = {
   romance: [
@@ -45,6 +47,7 @@ const genres = {
 
 const homeKeyboard = () => new InlineKeyboard()
   .webApp("🍿 Открыть кинотеатр внутри Telegram", CINEMA_WEBAPP_URL).row()
+  .text("🔎 Найти фильм по названию", "cinema_find").row()
   .text("🍿 Совместный кинотеатр (ссылка)", "cinema_sync").row()
   .text("🎞️ Каталог фильмов", "cinema_catalog").row()
   .text("🎲 Выбрать фильм случайно", "cinema_random").row()
@@ -88,6 +91,13 @@ export function registerCinema(bot) {
     })
   })
 
+  bot.callbackQuery("cinema_find", async (ctx) => {
+    await ctx.answerCallbackQuery()
+    pendingSearch.add(ctx.from.id)
+    pendingRoom.delete(ctx.from.id)
+    await ctx.reply("💗 Напишите название фильма или сериала. Я поищу бесплатную публикацию с открытой лицензией и подготовлю общую комнату для вас двоих.\n\nНапример: The Kid или Sherlock Holmes.\n\nЧтобы отменить поиск, откройте /menu.")
+  })
+
   bot.callbackQuery("cinema_catalog", async (ctx) => {
     await ctx.answerCallbackQuery()
     await ctx.replyWithPhoto(COVER, {
@@ -123,6 +133,58 @@ export function registerCinema(bot) {
     await showFilm(ctx, genre, list[Math.floor(Math.random() * list.length)])
   })
 
+  bot.callbackQuery(/^cinema_result_([0-7])$/, async (ctx) => {
+    await ctx.answerCallbackQuery({ text: "Готовлю комнату…" })
+    const item = searchResults.get(ctx.from.id)?.[Number(ctx.match[1])]
+    if (!item) {
+      await ctx.reply("Список результатов устарел. Запустите поиск ещё раз.")
+      return
+    }
+    try {
+      const metaResponse = await fetch("https://archive.org/metadata/" + encodeURIComponent(item.identifier), { signal: AbortSignal.timeout(12000) })
+      if (!metaResponse.ok) throw new Error("Не удалось проверить видеофайл.")
+      const metadata = await metaResponse.json()
+      const license = String(metadata.metadata?.licenseurl || item.licenseurl || "")
+      if (!/creativecommons\.org\/(licenses|publicdomain)\//i.test(license)) {
+        throw new Error("У публикации не удалось подтвердить открытую лицензию.")
+      }
+      const video = (metadata.files || [])
+        .filter((file) => /\.mp4$/i.test(file.name || "") && file.source !== "metadata" && file.private !== "true")
+        .sort((a, b) => Number(b.size || 0) - Number(a.size || 0))[0]
+      if (!video) throw new Error("У выбранной публикации нет подходящего MP4-файла.")
+      const videoUrl = "https://archive.org/download/" + encodeURIComponent(item.identifier) + "/" + video.name.split("/").map(encodeURIComponent).join("/")
+      const apiKey = (process.env.W2G_API_KEY || "").trim()
+      let roomUrl
+      if (apiKey) {
+        const response = await fetch("https://api.w2g.tv/rooms/create.json", {
+          method: "POST",
+          headers: { "Accept": "application/json", "Content-Type": "application/json" },
+          body: JSON.stringify({ w2g_api_key: apiKey, share: videoUrl, bg_color: "#24152b", bg_opacity: "90" }),
+          signal: AbortSignal.timeout(15000),
+        })
+        const data = await response.json().catch(() => ({}))
+        if (!response.ok || !data.streamkey) throw new Error("Watch2Gether не смог создать комнату. Проверьте W2G_API_KEY в настройках хостинга.")
+        roomUrl = "https://w2g.tv/rooms/" + encodeURIComponent(data.streamkey)
+      } else {
+        roomUrl = "https://w2g.tv/pages/share?url=" + encodeURIComponent(videoUrl)
+      }
+      const title = metadata.metadata?.title || item.title || item.identifier
+      const text = "🍿 ВАША КОМНАТА ДЛЯ ДВОИХ\n━━━━━━━━━━━━━━━━━━\n\n🎬 " + title +
+        (item.year ? " (" + item.year + ")" : "") +
+        "\n\nЯ нашёл публикацию с открытой лицензией и подготовил ссылку. Откройте её оба, чтобы смотреть синхронно. Не пересылайте ссылку посторонним. ❤️" +
+        (apiKey ? "" : "\n\nℹ️ Комната создаётся на Watch2Gether после открытия ссылки. Для автоматического создания комнаты добавьте W2G_API_KEY в переменные FadeHost.")
+      const keyboard = new InlineKeyboard().url("▶️ Открыть общую комнату", roomUrl).row()
+        .url("📄 Источник и лицензия", "https://archive.org/details/" + encodeURIComponent(item.identifier))
+        .row().text("🔎 Найти другое кино", "cinema_find")
+      await ctx.api.sendMessage(ctx.chat.id, text, { reply_markup: keyboard })
+      const other = PLAYERS[ctx.from.id]?.other
+      if (other) await ctx.api.sendMessage(other, "💌 " + PLAYERS[ctx.from.id].name + " нашёл(ла) кино для вас двоих!\n\n" + text, { reply_markup: keyboard }).catch(() => {})
+      searchResults.delete(ctx.from.id)
+    } catch (error) {
+      await ctx.reply("Не удалось подготовить просмотр: " + (error.message || "ошибка") + "\n\nПопробуйте другой результат.")
+    }
+  })
+
   bot.callbackQuery("cinema_sync", async (ctx) => {
     await ctx.answerCallbackQuery()
     const kb = new InlineKeyboard()
@@ -148,6 +210,44 @@ export function registerCinema(bot) {
   })
 
   bot.on("message:text", async (ctx, next) => {
+    if (pendingSearch.has(ctx.from.id)) {
+      pendingSearch.delete(ctx.from.id)
+      const title = ctx.message.text.trim().slice(0, 100)
+      if (title.length < 2) {
+        await ctx.reply("Напишите название чуть подробнее.")
+        return
+      }
+      await ctx.reply("🔎 Ищу «" + title + "» среди бесплатных публикаций с открытой лицензией…")
+      try {
+        const query = new URL("https://archive.org/advancedsearch.php")
+        const cleanTitle = title.replace(/[+!(){}\\[\\]^"~*?:\\\\]/g, " ").replace(/"/g, "")
+        query.searchParams.set("q", 'mediatype:movies AND licenseurl:* AND title:("' + cleanTitle + '")')
+        for (const field of ["identifier", "title", "year", "licenseurl"]) query.searchParams.append("fl[]", field)
+        query.searchParams.set("rows", "8")
+        query.searchParams.set("output", "json")
+        const response = await fetch(query, { signal: AbortSignal.timeout(12000) })
+        if (!response.ok) throw new Error("Сервис поиска временно недоступен.")
+        const data = await response.json()
+        const results = (data.response?.docs || []).filter((item) =>
+          /creativecommons\.org\/(licenses|publicdomain)\//i.test(item.licenseurl || ""),
+        )
+        if (!results.length) {
+          await ctx.reply("😔 Не нашёл совпадения с подтверждённой открытой лицензией. Попробуйте оригинальное название на английском или другое написание. Я не буду отправлять сомнительные пиратские ссылки.")
+          return
+        }
+        searchResults.set(ctx.from.id, results)
+        const kb = new InlineKeyboard()
+        results.slice(0, 8).forEach((item, index) => kb.text(
+          (item.title || item.identifier).slice(0, 55) + (item.year ? " (" + item.year + ")" : ""),
+          "cinema_result_" + index,
+        ).row())
+        kb.text("↩️ Отмена", "cinema_menu")
+        await ctx.reply("💗 Нашёл варианты. Выберите подходящий — я подготовлю ссылку и приглашу второго участника:", { reply_markup: kb })
+      } catch (error) {
+        await ctx.reply("Не получилось выполнить поиск: " + (error.message || "ошибка сервиса") + ". Попробуйте позже.")
+      }
+      return
+    }
     if (!pendingRoom.has(ctx.from.id)) return next()
     const raw = ctx.message.text.trim()
     let url
