@@ -4,10 +4,32 @@ import { addEvent, addQuestProgress, getState } from "./store.js"
 import { extraTopics, extraCompliments, extraLoveWords, extraDates, extraChallenges } from "./extra-content.js"
 import { registerGames } from "./games.js"
 
-// Единый стиль DUO ARCADE: игровая обложка, короткие подписи и компактная навигация.
-// Telegram не позволяет менять системную тему приложения, поэтому оформляем сам интерфейс бота.
-const COVER_PHOTO = "https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1200&q=85"
-const HOME_CAPTION = "🎮 DUO ARCADE\n━━━━━━━━━━━━━━━━━━\nПРИВАТНЫЙ КЛУБ ДЛЯ ДВОИХ\n\nИгры • челленджи • сюрпризы • ваша история\n\nВыбирайте режим, запускайте раунд и выясняйте, кто сегодня чемпион.\n\n👤 Мохаммад  ×  Любовь\n🔒 Доступ закрыт для остальных"
+// Романтическая визуальная тема: у каждого раздела своя отдельная обложка.
+const COVER_PHOTOS = {
+  home: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=1200&q=85",
+  games: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=1200&q=85",
+  daily_challenge: "https://images.unsplash.com/photo-1511988617509-a57c8a288659?auto=format&fit=crop&w=1200&q=85",
+  date_idea: "https://images.unsplash.com/photo-151 roses?auto=format&fit=crop&w=1200&q=85",
+  topic: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=1200&q=85",
+  compliment: "https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1200&q=85",
+  daily_letter: "https://images.unsplash.com/photo-1518621012118-9b9c2f6b5c2b?auto=format&fit=crop&w=1200&q=85",
+  love_quest: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=1200&q=85",
+  history: "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1200&q=85",
+  goodnight: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=85",
+  hurt_menu: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=1200&q=85",
+  romance: "https://images.unsplash.com/photo-1518895949257-7621c3c786d7?auto=format&fit=crop&w=1200&q=85",
+  fight: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=1200&q=85",
+  hurt: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=1200&q=85",
+  attention: "https://images.unsplash.com/photo-1511988617509-a57c8a288659?auto=format&fit=crop&w=1200&q=85",
+  choose_you: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=1200&q=85",
+  made_up: "https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1200&q=85",
+}
+const HOME_CAPTION = "💗 НАША ИСТОРИЯ\n━━━━━━━━━━━━━━━━━━\nПРИВАТНОЕ ПРОСТРАНСТВО ДЛЯ ДВОИХ\n\nНежность • воспоминания • игры • маленькие сюрпризы\n\nЗдесь каждый выбор открывает отдельную атмосферу. Создавайте свои моменты вместе.\n\n❤️ Мохаммад  ×  Любовь\n🔒 Только для вас двоих"
+
+async function sendChoice(ctx, key, caption, reply_markup = backMenu()) {
+  const photo = COVER_PHOTOS[key] || COVER_PHOTOS.home
+  return ctx.replyWithPhoto(photo, { caption, reply_markup })
+}
 
 const mainMenu = () =>
   new InlineKeyboard()
@@ -26,7 +48,7 @@ const mainMenu = () =>
 const backMenu = () => new InlineKeyboard().text("🏠 ГЛАВНОЕ МЕНЮ", "home")
 
 const sendHome = (ctx) =>
-  ctx.replyWithPhoto(COVER_PHOTO, {
+  ctx.replyWithPhoto(COVER_PHOTOS.home, {
     caption: HOME_CAPTION,
     reply_markup: mainMenu(),
   })
@@ -265,7 +287,7 @@ export function registerCommands(bot) {
   registerGames(bot)
   bot.callbackQuery("daily_letter", async (ctx) => {
     await ctx.answerCallbackQuery()
-    await ctx.replyWithPhoto(COVER_PHOTO, {
+    await ctx.replyWithPhoto(COVER_PHOTOS.daily_letter, {
       caption: `💌 ТВОЁ СЕКРЕТНОЕ ПОСЛАНИЕ\n━━━━━━━━━━━━━━\n\n${dailyMessageFor(moscowDate())}\n\nС теплом и нежностью ❤️`,
       reply_markup: backMenu(),
     })
@@ -301,33 +323,32 @@ export function registerCommands(bot) {
 
   bot.callbackQuery("compliment", async (ctx) => {
     await ctx.answerCallbackQuery()
-    await ctx.reply(pickFresh("compliments", [...compliments, ...extraCompliments]), { reply_markup: backMenu() })
+    await sendChoice(ctx, "compliment", "🌷 КОМПЛИМЕНТ ДЛЯ ТЕБЯ\n━━━━━━━━━━━━━━\n\n" + pickFresh("compliments", [...compliments, ...extraCompliments]))
   })
 
   bot.callbackQuery("daily_challenge", async (ctx) => {
     await ctx.answerCallbackQuery()
-    await ctx.reply(
+    await sendChoice(ctx, "daily_challenge",
       `✨ ЗАДАНИЕ ДНЯ\n━━━━━━━━━━━━━━\n\n${dailyChallengeForToday()}\n\nМаленькие шаги делают любовь крепче. ❤️`,
-      { reply_markup: backMenu() },
     )
   })
 
   bot.callbackQuery("date_idea", async (ctx) => {
     await ctx.answerCallbackQuery()
-    await ctx.reply(
+    await sendChoice(ctx, "date_idea",
       `🎲 ИДЕЯ ДЛЯ ВАШЕГО СВИДАНИЯ\n━━━━━━━━━━━━━━\n\n${pickFresh("dates", [...dateIdeas, ...extraDates])}\n\nГлавное — быть рядом и создавать свои воспоминания. 💗`,
-      { reply_markup: dateIdeaKeyboard() },
+      dateIdeaKeyboard(),
     )
   })
 
   bot.callbackQuery("topic", async (ctx) => {
     await ctx.answerCallbackQuery()
-    await ctx.reply(pickFresh("topics", [...topics, ...extraTopics]), { reply_markup: backMenu() })
+    await sendChoice(ctx, "topic", "💬 ТЕМА ДЛЯ ВАС ДВОИХ\n━━━━━━━━━━━━━━\n\n" + pickFresh("topics", [...topics, ...extraTopics]))
   })
 
   bot.callbackQuery("romance", async (ctx) => {
     await ctx.answerCallbackQuery()
-    await ctx.reply(pickFresh("romance", [...romanceWords, ...extraLoveWords]), { reply_markup: backMenu() })
+    await sendChoice(ctx, "romance", "✨ ОСОБЫЕ СЛОВА\n━━━━━━━━━━━━━━\n\n" + pickFresh("romance", [...romanceWords, ...extraLoveWords]))
   })
 
   bot.callbackQuery("goodnight", async (ctx) => {
@@ -348,9 +369,9 @@ export function registerCommands(bot) {
       return ctx.reply("💎 КВЕСТ ПРОЙДЕН! Вы собрали семь глав нашей истории. Самая главная награда — ваши общие воспоминания. ❤️", { reply_markup: backMenu() })
     }
     const current = questLevels[level]
-    await ctx.reply(`💎 ТАЙНА НАШЕЙ ЛЮБВИ\n━━━━━━━━━━━━━━\n\n${current.title}\n\n${current.task}\n\nПройдите задание вместе, а затем нажмите кнопку ниже.\n\nПрогресс: ${level}/7 ❤️`, {
-      reply_markup: new InlineKeyboard().text("✅ Мы прошли этот уровень", "quest_complete").row().text("🏠 В меню", "home")
-    })
+    await sendChoice(ctx, "love_quest", `💎 ТАЙНА НАШЕЙ ЛЮБВИ\n━━━━━━━━━━━━━━\n\n${current.title}\n\n${current.task}\n\nПройдите задание вместе, а затем нажмите кнопку ниже.\n\nПрогресс: ${level}/7 ❤️`, {
+      new InlineKeyboard().text("✅ Мы прошли этот уровень", "quest_complete").row().text("🏠 В меню", "home")
+    )
   })
 
   bot.callbackQuery("quest_complete", async (ctx) => {
@@ -360,15 +381,15 @@ export function registerCommands(bot) {
     const message = level >= questLevels.length
       ? "🎉 Вы прошли все семь уровней! Ваш финальный сюрприз: придумайте вашу личную фразу, которая будет означать «мы — команда». 💎❤️"
       : `🌟 Уровень пройден! Теперь открыт следующий: ${questLevels[level].title}.\n\nНажми «Тайна нашей любви», чтобы продолжить. 💗`
-    await ctx.reply(message, { reply_markup: new InlineKeyboard().text("💎 Продолжить квест", "love_quest").row().text("💗 В меню", "home") })
+    await sendChoice(ctx, "love_quest", message, new InlineKeyboard().text("💎 Продолжить квест", "love_quest").row().text("💗 В меню", "home"))
   })
 
   bot.callbackQuery("hurt_menu", async (ctx) => {
     await ctx.answerCallbackQuery()
     const state = await getState()
-    await ctx.reply(
+    await sendChoice(ctx, "hurt_menu",
       `🥺 НАШИ ЧУВСТВА ВАЖНЫ\n━━━━━━━━━━━━━━\n\n😢 Ссор: ${state.fights} • 💔 Обид: ${state.hurts} • 🌹 Примирений: ${state.reconciliations}\n\nДаже если что-то пошло не так, давай постараемся услышать друг друга. ❤️`,
-      { reply_markup: hurtMenu() },
+      hurtMenu(),
     )
   })
 
@@ -404,7 +425,7 @@ export function registerCommands(bot) {
     bot.callbackQuery(key, async (ctx) => {
       await ctx.answerCallbackQuery()
       if (action.track) await addEvent(action.track, action.label)
-      await ctx.reply(action.message, { reply_markup: hurtMenu() })
+      await sendChoice(ctx, key, action.message, hurtMenu())
     })
   }
 }
