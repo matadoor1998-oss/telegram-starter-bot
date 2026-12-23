@@ -291,7 +291,7 @@ const gameCovers = {
   association: "https://images.unsplash.com/photo-1490730141103-6cac27aaab94?auto=format&fit=crop&w=1200&q=85",
   story: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=85",
   speed: "https://images.unsplash.com/photo-1511988617509-a57c8a288659?auto=format&fit=crop&w=1200&q=85",
-  alphabet: "https://images.unsplash.com/photo-1455390582262-044c Meer?auto=format&fit=crop&w=1200&q=85",
+  alphabet: "https://images.unsplash.com/photo-1455390582262-044c?auto=format&fit=crop&w=1200&q=85",
   future: "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1200&q=85",
   trivia: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=85",
   emoji_movies: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1200&q=85",
