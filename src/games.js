@@ -380,9 +380,11 @@ async function showRound(ctx, key, question, title = labels[key]) {
   const intro = mode === "competitive"
     ? "\n\n🏁 Соревновательный режим: отвечайте по очереди. После проверки ответа начислите очко победителю."
     : "\n\n🤝 CO-OP MODE · решайте вместе и собирайте общий счёт."
-  await ctx.reply(title + "\n━━━━━━━━━━━━━━\n\n" + question + intro +
-    (mode === "competitive" ? "\n\n🎤 ПЕРВЫЙ ХОД: " + playerName(turn) : ""),
-    { reply_markup: roundKeyboard(key, mode, turn) })
+  await ctx.replyWithPhoto(gameCovers[key] || gameCovers.truth, {
+    caption: title + "\n━━━━━━━━━━━━━━\n\n" + question + intro +
+      (mode === "competitive" ? "\n\n🎤 ПЕРВЫЙ ХОД: " + playerName(turn) : ""),
+    reply_markup: roundKeyboard(key, mode, turn),
+  })
 }
 export function registerGames(bot) {
   bot.callbackQuery("games_menu", async (ctx) => {
