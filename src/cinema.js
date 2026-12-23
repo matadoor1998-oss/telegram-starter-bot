@@ -46,11 +46,8 @@ const genres = {
 }
 
 const homeKeyboard = () => new InlineKeyboard()
-  .webApp("🍿 Открыть кинотеатр внутри Telegram", CINEMA_WEBAPP_URL).row()
-  .text("🔎 Найти фильм по названию", "cinema_find").row()
-  .text("🍿 Совместный кинотеатр (ссылка)", "cinema_sync").row()
-  .text("🎞️ Каталог фильмов", "cinema_catalog").row()
-  .text("🎲 Выбрать фильм случайно", "cinema_random").row()
+  .text("🔎 Найти фильм или сериал", "cinema_find").row()
+  .text("🔗 Отправить ссылку на нашу комнату", "cinema_sync").row()
   .text("🏠 Главное меню", "home")
 
 function catalogKeyboard() {
@@ -86,7 +83,7 @@ export function registerCinema(bot) {
   bot.callbackQuery("cinema_menu", async (ctx) => {
     await ctx.answerCallbackQuery()
     await ctx.replyWithPhoto(COVER, {
-      caption: "🎬 КИНО ВДВОЁМ\n━━━━━━━━━━━━━━━━━━\n\nОткройте бесплатную кинотеку прямо в Telegram, найдите фильм или сериал и смотрите одновременно. Для вас двоих — общая комната просмотра.\n\n💗 Один фильм, два пледа и ваше время вместе.",
+      caption: "🎬 КИНО ВДВОЁМ\n━━━━━━━━━━━━━━━━━━\n\nНапишите название фильма или сериала. Я найду бесплатную публикацию с открытой лицензией, подготовлю ссылку для общей комнаты и отправлю приглашение вам обоим.\n\n💗 Один фильм, два пледа и ваше время вместе.",
       reply_markup: homeKeyboard(),
     })
   })
@@ -171,7 +168,7 @@ export function registerCinema(bot) {
       const title = metadata.metadata?.title || item.title || item.identifier
       const text = "🍿 ВАША КОМНАТА ДЛЯ ДВОИХ\n━━━━━━━━━━━━━━━━━━\n\n🎬 " + title +
         (item.year ? " (" + item.year + ")" : "") +
-        "\n\nЯ нашёл публикацию с открытой лицензией и подготовил ссылку. Откройте её оба, чтобы смотреть синхронно. Не пересылайте ссылку посторонним. ❤️" +
+        "\n\nЯ нашёл публикацию с открытой лицензией и подготовил ссылку. Откройте её оба, чтобы смотреть синхронно. Комната доступна по ссылке — не пересылайте приглашение посторонним. ❤️" +
         (apiKey ? "" : "\n\nℹ️ Комната создаётся на Watch2Gether после открытия ссылки. Для автоматического создания комнаты добавьте W2G_API_KEY в переменные FadeHost.")
       const keyboard = new InlineKeyboard().url("▶️ Открыть общую комнату", roomUrl).row()
         .url("📄 Источник и лицензия", "https://archive.org/details/" + encodeURIComponent(item.identifier))
