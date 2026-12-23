@@ -9,12 +9,13 @@ const emptyState = () => ({
   hurts: 0,
   reconciliations: 0,
   events: [],
+  questLevel: 0,
 })
 
 async function readState() {
   try {
     const parsed = JSON.parse(await readFile(dataFile, "utf8"))
-    return { ...emptyState(), ...parsed, events: Array.isArray(parsed.events) ? parsed.events : [] }
+    return { ...emptyState(), ...parsed, events: Array.isArray(parsed.events) ? parsed.events : [], questLevel: Number.isInteger(parsed.questLevel) ? parsed.questLevel : 0 }
   } catch (error) {
     if (error.code !== "ENOENT") console.error("[store] could not read state:", error.message)
     return emptyState()
@@ -38,6 +39,16 @@ export async function addEvent(type, label) {
   if (type === "hurt") state.hurts += 1
   if (type === "reconciliation") state.reconciliations += 1
   state.events.push({ type, label, at: new Date().toISOString() })
+  state.events = state.events.slice(-100)
+  await writeState(state)
+  return state
+}
+
+
+export async function addQuestProgress() {
+  const state = await readState()
+  state.questLevel = Math.min((state.questLevel || 0) + 1, 7)
+  state.events.push({ type: "quest", label: `Пройден уровень квеста: ${state.questLevel}/7`, at: new Date().toISOString() })
   state.events = state.events.slice(-100)
   await writeState(state)
   return state
