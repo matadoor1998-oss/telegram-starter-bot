@@ -9,7 +9,7 @@ const COVER_PHOTOS = {
   home: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=1200&q=85",
   games: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=1200&q=85",
   daily_challenge: "https://images.unsplash.com/photo-1511988617509-a57c8a288659?auto=format&fit=crop&w=1200&q=85",
-  date_idea: "https://images.unsplash.com/photo-151 roses?auto=format&fit=crop&w=1200&q=85",
+  date_idea: "https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1200&q=85",
   topic: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=1200&q=85",
   compliment: "https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1200&q=85",
   daily_letter: "https://images.unsplash.com/photo-1518621012118-9b9c2f6b5c2b?auto=format&fit=crop&w=1200&q=85",
