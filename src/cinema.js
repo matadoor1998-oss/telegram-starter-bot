@@ -71,10 +71,10 @@ async function sendRoomToBoth(ctx, roomUrl, title = "") {
 export function registerCinema(bot) {
   bot.callbackQuery("cinema_menu", async (ctx) => {
     await ctx.answerCallbackQuery()
-    await ctx.replyWithPhoto(COVER, {
-      caption: "🎬 КИНО ВДВОЁМ\n━━━━━━━━━━━━━━━━━━\n\nОткройте наш кинотеатр прямо в Telegram. Выберите фильм из доступной легальной коллекции — выбранное видео и управление воспроизведением синхронизируются на двух устройствах.\n\n▶️ Оба открываете мини-кинотеатр, выбираете фильм и смотрите вместе. Пауза и перемотка общие. ❤️",
-      reply_markup: cinemaMenu(),
-    })
+    await ctx.reply(
+      "🎬 КИНО ВДВОЁМ\n━━━━━━━━━━━━━━━━━━\n\nОткройте наш кинотеатр прямо в Telegram. Выберите фильм из доступной легальной коллекции — выбранное видео и управление воспроизведением синхронизируются на двух устройствах.\n\n▶️ Оба открываете мини-кинотеатр, выбираете фильм и смотрите вместе. Пауза и перемотка общие. ❤️",
+      { reply_markup: cinemaMenu() },
+    )
   })
 
   bot.callbackQuery("cinema_find", async (ctx) => {
