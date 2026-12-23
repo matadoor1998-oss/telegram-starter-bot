@@ -353,11 +353,11 @@ export function registerCommands(bot) {
 
   bot.callbackQuery("goodnight", async (ctx) => {
     await ctx.answerCallbackQuery()
-    await ctx.reply(pick([
+    await sendChoice(ctx, "goodnight", pick([
       "🌙 Спокойной ночи, Любовь. Пусть тебе приснятся самые добрые сны. Отдыхай и помни, что ты очень дорога. ❤️",
       "Пусть ночь подарит тебе спокойствие, а утро встретит улыбкой. Сладких снов. 🌹",
       "Закрывай глазки и отпускай все тревоги. Завтра будет новый день и новые поводы для радости. 💗",
-    ]), { reply_markup: backMenu() })
+    ]))
   })
 
 
@@ -366,7 +366,7 @@ export function registerCommands(bot) {
     const state = await getState()
     const level = Math.min(state.questLevel || 0, questLevels.length)
     if (level >= questLevels.length) {
-      return ctx.reply("💎 КВЕСТ ПРОЙДЕН! Вы собрали семь глав нашей истории. Самая главная награда — ваши общие воспоминания. ❤️", { reply_markup: backMenu() })
+      return sendChoice(ctx, "love_quest", "💎 КВЕСТ ПРОЙДЕН! Вы собрали семь глав нашей истории. Самая главная награда — ваши общие воспоминания. ❤️")
     }
     const current = questLevels[level]
     await sendChoice(ctx, "love_quest", `💎 ТАЙНА НАШЕЙ ЛЮБВИ\n━━━━━━━━━━━━━━\n\n${current.title}\n\n${current.task}\n\nПройдите задание вместе, а затем нажмите кнопку ниже.\n\nПрогресс: ${level}/7 ❤️`, {
