@@ -353,15 +353,15 @@ async function showRound(ctx, key, question, title = labels[key]) {
   sessions.set(id, session)
   const intro = mode === "competitive"
     ? "\n\n🏁 Соревновательный режим: отвечайте по очереди. После проверки ответа начислите очко победителю."
-    : "\n\n🤝 Кооперативный режим: решайте вместе и собирайте общие очки."
+    : "\n\n🤝 CO-OP MODE · решайте вместе и собирайте общий счёт."
   await ctx.reply(title + "\n━━━━━━━━━━━━━━\n\n" + question + intro +
-    (mode === "competitive" ? "\n\n🎤 Первый отвечает: " + playerName(turn) : ""),
+    (mode === "competitive" ? "\n\n🎤 ПЕРВЫЙ ХОД: " + playerName(turn) : ""),
     { reply_markup: roundKeyboard(key, mode, turn) })
 }
 export function registerGames(bot) {
   bot.callbackQuery("games_menu", async (ctx) => {
     await ctx.answerCallbackQuery()
-    await ctx.reply("🎮 ИГРОВАЯ ЗОНА\n━━━━━━━━━━━━━━\nВыберите режим и игру. В соревновательном режиме вы набираете личные очки, а в совместном — общие. Вопросы перемешиваются и не повторяются, пока не закончатся.", { reply_markup: gameMenu(ctx) })
+    await ctx.reply("🎮 DUO ARCADE — GAME SELECT\n━━━━━━━━━━━━━━━━━━\nВыберите режим, затем запускайте любую игру.\n\n🏆 Соревнование — личные очки и победитель.\n🤝 Вместе — общий счёт и командные задания.\n\n🎲 Вопросы перемешиваются и возвращаются только после полного круга.", { reply_markup: gameMenu(ctx) })
   })
   bot.callbackQuery(/^game_mode_(competitive|cooperative)$/, async (ctx) => {
     modes.set(chatId(ctx), ctx.match[1])
