@@ -10,11 +10,17 @@ const pendingVideo = new Set()
 const pendingRoom = new Set()
 
 const homeButton = () => new InlineKeyboard().text("🏠 Главное меню", "home")
-const cinemaMenu = () => new InlineKeyboard()
-  .text("🔎 Найти фильм или сериал", "cinema_find").row()
-  .text("▶️ У меня есть ссылка на видео", "cinema_add_video").row()
-  .text("🔗 У меня есть ссылка на комнату", "cinema_share_room").row()
-  .text("🏠 Главное меню", "home")
+const cinemaMenu = () => {
+  const webAppUrl = (process.env.CINEMA_WEBAPP_URL || "").trim()
+  const keyboard = new InlineKeyboard()
+  if (webAppUrl.startsWith("https://")) keyboard.webApp("🍿 ОТКРЫТЬ КИНОТЕАТР В TELEGRAM", webAppUrl).row()
+  keyboard
+    .text("🔎 Найти фильм или сериал", "cinema_find").row()
+    .text("▶️ У меня есть ссылка на видео", "cinema_add_video").row()
+    .text("🔗 У меня есть ссылка на комнату", "cinema_share_room").row()
+    .text("🏠 Главное меню", "home")
+  return keyboard
+}
 
 function searchLinks(title) {
   const q = encodeURIComponent(title)
@@ -63,7 +69,7 @@ export function registerCinema(bot) {
   bot.callbackQuery("cinema_menu", async (ctx) => {
     await ctx.answerCallbackQuery()
     await ctx.replyWithPhoto(COVER, {
-      caption: "🎬 КИНО ВДВОЁМ\n━━━━━━━━━━━━━━━━━━\n\nТеперь можно искать не только фильмы из маленького каталога. Введите любое название, выберите подходящий легальный источник, затем отправьте ссылку на видео — я подготовлю общую комнату и приглашу второго участника.\n\n💗 Один фильм, два экрана и ваше время вместе.",
+      caption: "🎬 КИНО ВДВОЁМ\n━━━━━━━━━━━━━━━━━━\n\nОткройте наш кинотеатр прямо в Telegram. Выберите фильм из доступной легальной коллекции — выбранное видео и управление воспроизведением синхронизируются на двух устройствах.\n\n▶️ Оба открываете мини-кинотеатр, выбираете фильм и смотрите вместе. Пауза и перемотка общие. ❤️",
       reply_markup: cinemaMenu(),
     })
   })
