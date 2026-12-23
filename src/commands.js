@@ -4,37 +4,26 @@ import { addEvent, addQuestProgress, getState } from "./store.js"
 import { extraTopics, extraCompliments, extraLoveWords, extraDates, extraChallenges } from "./extra-content.js"
 import { registerGames } from "./games.js"
 
-// Единая нежно-розовая романтическая тема.
-// Telegram не позволяет менять оформление приложения, поэтому используем
-// собственную обложку, подписи и единый стиль сообщений.
-const COVER_PHOTO = "https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1200&q=85"
-const HOME_CAPTION = "💕 НАША МАЛЕНЬКАЯ ВСЕЛЕННАЯ 💕\n\nМесто, где каждый день тебя ждут нежность, тёплые слова и маленькие сюрпризы.\n\nВыбери настроение ниже 🌷"
+// Единый стиль DUO ARCADE: игровая обложка, короткие подписи и компактная навигация.
+// Telegram не позволяет менять системную тему приложения, поэтому оформляем сам интерфейс бота.
+const COVER_PHOTO = "https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1200&q=85"
+const HOME_CAPTION = "🎮 DUO ARCADE\n━━━━━━━━━━━━━━━━━━\nПРИВАТНЫЙ КЛУБ ДЛЯ ДВОИХ\n\nИгры • челленджи • сюрпризы • ваша история\n\nВыбирайте режим, запускайте раунд и выясняйте, кто сегодня чемпион.\n\n👤 Мохаммад  ×  Любовь\n🔒 Доступ закрыт для остальных"
 
 const mainMenu = () =>
   new InlineKeyboard()
-    .text("💌 Секретное послание", "daily_letter")
-    .row()
-    .text("❤️ Комплимент дня", "compliment")
-    .row()
-    .text("💬 Тема для двоих", "topic")
-    .row()
-    .text("✨ Задание дня", "daily_challenge")
-    .row()
-    .text("🎮 Игры для двоих", "games_menu")
-    .row()
-    .text("🎲 Идея свидания", "date_idea")
-    .row()
-    .text("💎 Тайна нашей любви", "love_quest")
-    .row()
-    .text("🌹 Романтические слова", "romance")
-    .row()
-    .text("🌙 Доброй ночи", "goodnight")
-    .row()
-    .text("🥺 Наши чувства", "hurt_menu")
-    .row()
-    .text("📖 Наша история", "history")
+    .text("🎮 ИГРОВАЯ АРЕНА", "games_menu").row()
+    .text("⚡ Задание дня", "daily_challenge")
+    .text("🎲 Идея дня", "date_idea").row()
+    .text("🧠 Тема для разговора", "topic")
+    .text("🏅 Комплимент дня", "compliment").row()
+    .text("💌 Секретное письмо", "daily_letter")
+    .text("💎 Секретный квест", "love_quest").row()
+    .text("📚 Наш архив", "history")
+    .text("🌙 Ночной режим", "goodnight").row()
+    .text("💬 Личный раздел", "hurt_menu")
+    .text("✨ Особые слова", "romance")
 
-const backMenu = () => new InlineKeyboard().text("💗 Вернуться в нашу вселенную", "home")
+const backMenu = () => new InlineKeyboard().text("🏠 ГЛАВНОЕ МЕНЮ", "home")
 
 const sendHome = (ctx) =>
   ctx.replyWithPhoto(COVER_PHOTO, {
@@ -291,7 +280,7 @@ export function registerCommands(bot) {
   })
 
   bot.command("help", (ctx) =>
-    ctx.reply("💕 Команды нашего уголка:\n/start или /menu — открыть красивое меню\n/history — наша история и статистика\n/id — показать Chat ID для настройки ежедневных писем."),
+    ctx.reply("🎮 DUO ARCADE — команды:\n/start или /menu — открыть главное меню\n/history — архив событий\n/id — показать Chat ID для настройки ежедневных писем."),
   )
 
   bot.command("id", (ctx) =>
@@ -360,7 +349,7 @@ export function registerCommands(bot) {
     }
     const current = questLevels[level]
     await ctx.reply(`💎 ТАЙНА НАШЕЙ ЛЮБВИ\n━━━━━━━━━━━━━━\n\n${current.title}\n\n${current.task}\n\nПройдите задание вместе, а затем нажмите кнопку ниже.\n\nПрогресс: ${level}/7 ❤️`, {
-      reply_markup: new InlineKeyboard().text("✅ Мы прошли этот уровень", "quest_complete").row().text("💗 В меню", "home")
+      reply_markup: new InlineKeyboard().text("✅ Мы прошли этот уровень", "quest_complete").row().text("🏠 В меню", "home")
     })
   })
 
