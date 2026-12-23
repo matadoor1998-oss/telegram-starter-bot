@@ -369,7 +369,7 @@ export function registerCommands(bot) {
       return sendChoice(ctx, "love_quest", "💎 КВЕСТ ПРОЙДЕН! Вы собрали семь глав нашей истории. Самая главная награда — ваши общие воспоминания. ❤️")
     }
     const current = questLevels[level]
-    await sendChoice(ctx, "love_quest", `💎 ТАЙНА НАШЕЙ ЛЮБВИ\n━━━━━━━━━━━━━━\n\n${current.title}\n\n${current.task}\n\nПройдите задание вместе, а затем нажмите кнопку ниже.\n\nПрогресс: ${level}/7 ❤️`, {
+    await sendChoice(ctx, "love_quest", `💎 ТАЙНА НАШЕЙ ЛЮБВИ\n━━━━━━━━━━━━━━\n\n${current.title}\n\n${current.task}\n\nПройдите задание вместе, а затем нажмите кнопку ниже.\n\nПрогресс: ${level}/7 ❤️`,
       new InlineKeyboard().text("✅ Мы прошли этот уровень", "quest_complete").row().text("🏠 В меню", "home")
     )
   })
