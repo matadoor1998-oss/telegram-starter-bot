@@ -232,7 +232,8 @@ const questLevels = [
 function dailyChallengeForToday() {
   const date = moscowDate()
   const dayNumber = Math.floor(date.getTime() / 86400000)
-  return dailyChallenges[((dayNumber % dailyChallenges.length) + dailyChallenges.length) % dailyChallenges.length]
+  const allChallenges = [...dailyChallenges, ...extraChallenges]
+  return allChallenges[((dayNumber % allChallenges.length) + allChallenges.length) % allChallenges.length]
 }
 
 const dateIdeaKeyboard = () =>
