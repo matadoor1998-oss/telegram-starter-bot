@@ -3,11 +3,13 @@ import { dailyMessageFor, moscowDate } from "./messages.js"
 import { addEvent, addQuestProgress, getState } from "./store.js"
 import { extraTopics, extraCompliments, extraLoveWords, extraDates, extraChallenges } from "./extra-content.js"
 import { registerGames } from "./games.js"
+import { registerCinema } from "./cinema.js"
 
 // Романтическая визуальная тема: у каждого раздела своя отдельная обложка.
 const COVER_PHOTOS = {
   home: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=1200&q=85",
   games: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=1200&q=85",
+  cinema: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1200&q=85",
   daily_challenge: "https://images.unsplash.com/photo-1511988617509-a57c8a288659?auto=format&fit=crop&w=1200&q=85",
   date_idea: "https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1200&q=85",
   topic: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=1200&q=85",
@@ -34,6 +36,7 @@ async function sendChoice(ctx, key, caption, reply_markup = backMenu()) {
 const mainMenu = () =>
   new InlineKeyboard()
     .text("🎮 ИГРОВАЯ АРЕНА", "games_menu").row()
+    .text("🎬 КИНО ВДВОЁМ", "cinema_menu").row()
     .text("⚡ Задание дня", "daily_challenge")
     .text("🎲 Идея дня", "date_idea").row()
     .text("🧠 Тема для разговора", "topic")
@@ -285,6 +288,7 @@ async function sendHistory(ctx) {
 
 export function registerCommands(bot) {
   registerGames(bot)
+  registerCinema(bot)
   bot.callbackQuery("daily_letter", async (ctx) => {
     await ctx.answerCallbackQuery()
     await ctx.replyWithPhoto(COVER_PHOTOS.daily_letter, {
