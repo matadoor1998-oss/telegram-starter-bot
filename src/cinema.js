@@ -69,13 +69,24 @@ async function sendRoomToBoth(ctx, roomUrl, title = "") {
 }
 
 export function registerCinema(bot) {
-  bot.callbackQuery("cinema_menu", async (ctx) => {
-    await ctx.answerCallbackQuery()
-    await ctx.reply(
-      "🎬 КИНО ВДВОЁМ\n━━━━━━━━━━━━━━━━━━\n\nОткройте наш кинотеатр прямо в Telegram. Выберите фильм из доступной легальной коллекции — выбранное видео и управление воспроизведением синхронизируются на двух устройствах.\n\n▶️ Оба открываете мини-кинотеатр, выбираете фильм и смотрите вместе. Пауза и перемотка общие. ❤️",
-      { reply_markup: cinemaMenu() },
-    )
-  })
+  const openCinemaMenu = async (ctx) => {
+    console.log("[cinema] menu requested by", ctx.from?.id)
+    await ctx.answerCallbackQuery().catch((error) => {
+      console.error("[cinema] callback acknowledgement failed:", error?.message || error)
+    })
+    try {
+      await ctx.reply(
+        "🎬 КИНО ВДВОЁМ\n━━━━━━━━━━━━━━━━━━\n\nОткройте наш кинотеатр прямо в Telegram. Выберите фильм из доступной легальной коллекции — выбранное видео и управление воспроизведением синхронизируются на двух устройствах.\n\n▶️ Оба открываете мини-кинотеатр, выбираете фильм и смотрите вместе. Пауза и перемотка общие. ❤️",
+        { reply_markup: cinemaMenu() },
+      )
+    } catch (error) {
+      console.error("[cinema] could not send menu:", error?.description || error?.message || error)
+      throw error
+    }
+  }
+
+  bot.callbackQuery("cinema_menu", openCinemaMenu)
+  bot.command("cinema", openCinemaMenu)
 
   bot.callbackQuery("cinema_find", async (ctx) => {
     await ctx.answerCallbackQuery()
