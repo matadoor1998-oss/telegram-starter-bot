@@ -11,7 +11,10 @@ const pendingRoom = new Set()
 
 const homeButton = () => new InlineKeyboard().text("🏠 Главное меню", "home")
 const cinemaMenu = () => {
-  const webAppUrl = (process.env.CINEMA_WEBAPP_URL || "").trim()
+  const configuredCinemaUrl = (process.env.CINEMA_WEBAPP_URL || process.env.WEBHOOK_URL || "").trim().replace(/\\/+$/, "")
+  const webAppUrl = configuredCinemaUrl
+    ? (configuredCinemaUrl.endsWith("/cinema") ? configuredCinemaUrl : `${configuredCinemaUrl}/cinema`)
+    : ""
   const keyboard = new InlineKeyboard()
   if (webAppUrl.startsWith("https://")) keyboard.webApp("🍿 ОТКРЫТЬ КИНОТЕАТР В TELEGRAM", webAppUrl).row()
   keyboard
