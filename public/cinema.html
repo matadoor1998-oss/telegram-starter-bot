@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#190f20"><title>Кино вдвоём</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#190f20;--panel:#28192e;--rose:#f1a9c5;--muted:#c9b5c6;--line:#53364e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#4a2542 0,#190f20 58%);color:#fff;font:15px/1.45 system-ui,-apple-system,sans-serif;min-height:100vh}
+header{padding:24px 18px 18px;text-align:center}header .heart{font-size:26px}h1{font-family:Georgia,serif;font-weight:500;letter-spacing:.04em;margin:5px 0;color:#ffd9e8;font-size:27px}header p{color:var(--muted);margin:4px auto 0;max-width:440px}
+main{max-width:850px;margin:auto;padding:0 14px 38px}.notice{background:#372138;border:1px solid #69435f;padding:11px 13px;border-radius:14px;color:#f4d7e5;font-size:12px;margin-bottom:15px}
+.search{display:flex;gap:8px;margin-bottom:12px}input{min-width:0;flex:1;background:#28192e;color:#fff;border:1px solid var(--line);border-radius:13px;padding:13px;font:inherit;outline:none}button{border:0;border-radius:13px;background:linear-gradient(135deg,#d879a2,#9c527f);color:#fff;padding:12px 15px;font:600 14px system-ui;cursor:pointer}button.secondary{background:#3b2940;border:1px solid #64475f}button:disabled{opacity:.45}
+.genres{display:flex;gap:8px;overflow:auto;padding:2px 0 13px}.genres button{white-space:nowrap;padding:9px 12px;font-size:12px}
+#status{color:var(--muted);font-size:13px;padding:5px 2px 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}.movie{overflow:hidden;border-radius:15px;background:#291b30;border:1px solid #4b344b;cursor:pointer}.movie img{width:100%;aspect-ratio:16/10;object-fit:cover;background:#39253b}.movie .info{padding:10px}.movie strong{display:block;font-size:13px;line-height:1.3}.movie small{color:var(--muted)}
+.player{margin-top:20px;background:#24172a;border:1px solid #64445e;border-radius:18px;padding:13px}.player h2{font:20px Georgia,serif;color:#ffd9e8;margin:2px 0 12px}.player video{display:block;width:100%;max-height:55vh;background:#000;border-radius:12px}.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.controls button{flex:1;min-width:100px}.roomline{color:var(--muted);font-size:12px;margin:10px 2px 0}.empty{padding:22px;text-align:center;color:var(--muted);grid-column:1/-1}
+footer{text-align:center;color:#987b93;font-size:11px;padding:20px}
+@media(min-width:650px){header{padding-top:34px}.grid{grid-template-columns:repeat(auto-fill,minmax(175px,1fr))}}
+</style>
+</head>
+<body>
+<header><div class="heart">♡ ✦ ♡</div><h1>НАШ КИНОТЕАТР</h1><p>Два сердца, один экран и вечер только для вас двоих</p></header>
+<main>
+<div class="notice">🍿 Бесплатная подборка материалов Internet Archive с указанными свободными лицензиями. Перед просмотром проверяйте лицензию и доступность публикации в вашей стране. Каталог не гарантирует наличие всех фильмов и сериалов.</div>
+<div class="search"><input id="query" placeholder="Название фильма или сериала…" autocomplete="off"><button id="searchBtn">Найти</button></div>
+<div class="genres">
+<button class="secondary" data-q="">✨ Всё</button><button class="secondary" data-q="romance">💗 Романтика</button><button class="secondary" data-q="comedy">😂 Комедии</button><button class="secondary" data-q="animation">✨ Анимация</button><button class="secondary" data-q="detective">🕵️ Детективы</button><button class="secondary" data-q="serial">📺 Сериалы</button>
+</div>
+<div id="status">Загружаем бесплатную кинотеку…</div><section class="grid" id="results"></section>
+<section class="player" id="playerPanel" hidden>
+<h2 id="playingTitle">Выберите фильм</h2><video id="video" controls playsinline preload="metadata"></video>
+<div class="controls"><button id="playBtn">▶ Смотреть вместе</button><button class="secondary" id="pauseBtn">Ⅱ Пауза для двоих</button><button class="secondary" id="backBtn">← К каталогу</button></div>
+<div class="roomline" id="roomStatus">Состояние комнаты синхронизируется между вами.</div>
+</section>
+<footer>С любовью для Мохаммада и Любови ❤️</footer>
+</main>
+<script>
+(() => {
+const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
+const initData=tg?.initData||"";
+const headers={"x-telegram-init-data":initData};
+const $=id=>document.getElementById(id);
+const video=$("video");let currentId=null,lastUpdate=0,suppress=false,searchPage=1;
+async function api(url,options={}){const r=await fetch(url,{...options,headers:{...headers,...(options.headers||{})}});const d=await r.json();if(!r.ok)throw new Error(d.error||"Ошибка запроса");return d}
+function status(t){$("status").textContent=t}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(items){$("results").innerHTML=items.length?items.map(x=>'<article class="movie" data-id="'+esc(x.id)+'"><img loading="lazy" src="'+esc(x.image)+'" alt=""><div class="info"><strong>'+esc(x.title)+'</strong><small>'+esc(x.year||"")+'</small></div></article>').join(""):'<div class="empty">Пока ничего не найдено. Попробуйте другой запрос. 💗';}
+async function search(q="",page=1){status("Ищем фильмы и сериалы…");try{const d=await api("/api/cinema/search?q="+encodeURIComponent(q)+"&page="+page);render(d.items);searchPage=page;status("Найдено записей: "+d.total+" · Страница "+d.page+" · Выберите карточку для просмотра вдвоём.");}catch(e){status(e.message)}}
+async function openItem(id){try{status("Открываем фильм…");const item=await api("/api/cinema/item/"+encodeURIComponent(id));currentId=id;$("playerPanel").hidden=false;$("playingTitle").textContent=item.title;video.src=item.source;video.load();await api("/api/cinema/room",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"load",identifier:id})});$("roomStatus").textContent="Фильм выбран для вашей общей комнаты. Нажмите «Смотреть вместе»."; $("playerPanel").scrollIntoView({behavior:"smooth",block:"start"});status("Фильм готов к просмотру.");}catch(e){status(e.message)}}
+async function update(action){if(!currentId)return;try{await api("/api/cinema/room",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action,position:video.currentTime})})}catch(e){$("roomStatus").textContent=e.message}}
+$("results").addEventListener("click",e=>{const card=e.target.closest("[data-id]");if(card)openItem(card.dataset.id)});
+$("searchBtn").onclick=()=>search($("query").value.trim());$("query").addEventListener("keydown",e=>{if(e.key==="Enter")search($("query").value.trim())});
+document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const q=b.dataset.q;$("query").value=q;search(q)});
+$("playBtn").onclick=async()=>{await video.play().catch(()=>{});await update("play")};$("pauseBtn").onclick=async()=>{video.pause();await update("pause")};$("backBtn").onclick=()=>$("playerPanel").hidden=true;
+video.addEventListener("pause",()=>{if(!suppress&&currentId)update("pause")});
+video.addEventListener("play",()=>{if(!suppress&&currentId)update("play")});
+video.addEventListener("seeked",()=>{if(!suppress&&currentId)update("seek")});
+async function sync(){try{const r=await api("/api/cinema/room");if(!r.identifier)return;if(r.identifier!==currentId){const item=await api("/api/cinema/item/"+encodeURIComponent(r.identifier));currentId=r.identifier;$("playerPanel").hidden=false;$("playingTitle").textContent=item.title;video.src=item.source;video.load();}
+if(r.updatedAt>lastUpdate){lastUpdate=r.updatedAt;const drift=Math.abs((video.currentTime||0)-r.position);suppress=true;if(video.readyState>=1&&drift>2)video.currentTime=r.position;if(r.playing){await video.play().catch(()=>{});}else if(!video.paused)video.pause();suppress=false;$("roomStatus").textContent="Общая комната активна · синхронизация включена ❤️";}}catch(e){suppress=false;$("roomStatus").textContent=e.message}}
+if(!initData){status("Откройте мини-кинотеатр через кнопку в вашем приватном Telegram-боте.");}
+else{search();sync();setInterval(sync,1800);}
+})();
+</script>
+</body></html>
