@@ -280,7 +280,7 @@ async function sendHistory(ctx) {
     "",
     "Каждую трудность можно пройти, если слышать и беречь друг друга. ❤️",
   ].join("\n")
-  await ctx.reply(text, { reply_markup: backMenu() })
+  await ctx.replyWithPhoto(COVER_PHOTOS.history, { caption: text, reply_markup: backMenu() })
 }
 
 export function registerCommands(bot) {
