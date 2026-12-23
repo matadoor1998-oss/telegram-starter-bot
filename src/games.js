@@ -396,12 +396,12 @@ export function registerGames(bot) {
   })
   bot.callbackQuery("game_scores", async (ctx) => {
     await ctx.answerCallbackQuery()
-    await ctx.reply(scoreText(ctx), { reply_markup: new InlineKeyboard().text("🎮 К играм", "games_menu").text("↩️ В меню", "home") })
+    await ctx.replyWithPhoto(gameCovers.tournament, { caption: scoreText(ctx), reply_markup: new InlineKeyboard().text("🎮 К играм", "games_menu").text("↩️ В меню", "home") })
   })
   bot.callbackQuery("game_point_m", async (ctx) => {
     const s = getScore(ctx); s.Mohammad += 1; scores.set(scoreKey(ctx), s)
     await ctx.answerCallbackQuery({ text: "Очко Мохаммаду! ⭐" })
-    await ctx.reply(scoreText(ctx), { reply_markup: new InlineKeyboard().text("🎮 Следующий раунд", "games_menu") })
+    await ctx.replyWithPhoto(gameCovers.tournament, { caption: scoreText(ctx), reply_markup: new InlineKeyboard().text("🎮 Следующий раунд", "games_menu") })
   })
   bot.callbackQuery("game_point_l", async (ctx) => {
     const s = getScore(ctx); s.Love += 1; scores.set(scoreKey(ctx), s)
