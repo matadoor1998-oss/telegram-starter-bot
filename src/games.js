@@ -224,10 +224,10 @@ export function registerGames(bot) {
     const pressedTurn = Number(ctx.match[2])
     const id = sessionId(ctx, key)
     const session = sessions.get(id)
-    await ctx.answerCallbackQuery()
     if (!session || session.turn !== pressedTurn) {
       return ctx.answerCallbackQuery({ text: "Сейчас ход другого игрока ❤️", show_alert: true })
     }
+    await ctx.answerCallbackQuery()
     const nextTurn = 1 - pressedTurn
     session.turn = nextTurn
     sessions.set(id, session)
