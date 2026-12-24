@@ -507,8 +507,10 @@ export function registerGames(bot) {
     answers[String(ctx.from.id)] = ctx.message.text
     roundAnswers.set(id, answers)
     if (answers["2003972163"] && answers["1692935684"]) {
-      const summary = "💞 ОТВЕТЫ ОБОИХ\\n━━━━━━━━━━━━━━\\n\\nМохаммад: " + answers["2003972163"] + "\\n\\nЛюбовь: " + answers["1692935684"]
+      const summary = "💞 ОТВЕТЫ ОБОИХ\n━━━━━━━━━━━━━━\n\nМохаммад: " + answers["2003972163"] + "\n\nЛюбовь: " + answers["1692935684"]
       roundAnswers.set(id, {})
+      activeGame.delete(2003972163)
+      activeGame.delete(1692935684)
       await ctx.api.sendMessage(2003972163, summary).catch(err => console.error("[games] result delivery failed:", err?.description || err?.message || err))
       await ctx.api.sendMessage(1692935684, summary).catch(err => console.error("[games] result delivery failed:", err?.description || err?.message || err))
     } else {
