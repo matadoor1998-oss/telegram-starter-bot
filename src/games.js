@@ -557,11 +557,11 @@ export function registerGames(bot) {
 
     const partnerId = String(player.other)
     if (answers[partnerId]) {
-      const firstName = PLAYERS[Number(userId)]?.name || "Игрок 1"
-      const secondName = PLAYERS[Number(partnerId)]?.name || "Игрок 2"
+      const mohammadAnswer = answers["2003972163"] || ""
+      const loveAnswer = answers["1692935684"] || ""
       const result = "💗 ОТВЕТЫ ОТКРЫТЫ!\n━━━━━━━━━━━━━━\n\n" +
-        "👤 " + firstName + ":\n" + answers[userId] + "\n\n" +
-        "👤 " + secondName + ":\n" + answers[partnerId] + "\n\n" +
+        "👤 Мохаммад:\n" + mohammadAnswer + "\n\n" +
+        "👤 Любовь:\n" + loveAnswer + "\n\n" +
         "🎮 Продолжайте игру вместе!"
       await ctx.api.sendMessage(Number(userId), result).catch(() => {})
       await ctx.api.sendMessage(Number(partnerId), result).catch(() => {})
