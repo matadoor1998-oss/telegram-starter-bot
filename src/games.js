@@ -452,7 +452,7 @@ export function registerGames(bot) {
       .text(target === 5 ? "5 очков ✓" : "5 очков", "game_target_5")
       .text(target === 10 ? "10 очков ✓" : "10 очков", "game_target_10").row()
       .text("↩️ Назад к играм", "games_menu")
-    await ctx.reply("🎯 ДО СКОЛЬКИХ ОЧКОВ ИГРАЕМ?\\n\\nВыберите цель матча. Побеждает тот, кто первым наберёт это количество очков. В совместном режиме цель действует на общий счёт.", { reply_markup: kb })
+    await ctx.reply("🎯 ДО СКОЛЬКИХ ОЧКОВ ИГРАЕМ?\n\nВыберите цель матча. Побеждает тот, кто первым наберёт это количество очков. В совместном режиме цель действует на общий счёт.", { reply_markup: kb })
   })
   bot.callbackQuery(/^game_target_(3|5|10)$/, async (ctx) => {
     const target = Number(ctx.match[1])
@@ -482,9 +482,9 @@ export function registerGames(bot) {
     await ctx.answerCallbackQuery({ text: won ? "Матч завершён!" : label })
     const message = won
       ? (cooperative
-          ? "🏆 КОМАНДНАЯ ПОБЕДА!\\nВы вместе набрали " + total + " из " + target + " очков! 💗\\n\\n" + scoreText(ctx)
-          : "🏆 ПОБЕДА!\\n" + label.replace("Очко ", "") + " первым набрал " + total + " из " + target + " очков! 🎉\\n\\n" + scoreText(ctx))
-      : "⭐ " + label + "\\n\\n" + scoreText(ctx) + "\\n\\n🎯 Цель матча: " + target + " очков"
+          ? "🏆 КОМАНДНАЯ ПОБЕДА!\nВы вместе набрали " + total + " из " + target + " очков! 💗\n\n" + scoreText(ctx)
+          : "🏆 ПОБЕДА!\n" + label.replace("Очко ", "") + " первым набрал " + total + " из " + target + " очков! 🎉\n\n" + scoreText(ctx))
+      : "⭐ " + label + "\n\n" + scoreText(ctx) + "\n\n🎯 Цель матча: " + target + " очков"
     const kb = won
       ? new InlineKeyboard().text("🔄 Новый матч", "game_match_reset").row().text("🎮 К играм", "games_menu")
       : new InlineKeyboard().text("🎮 Следующий раунд", "games_menu")
@@ -498,7 +498,7 @@ export function registerGames(bot) {
     scores.set(DUO_KEY, { Mohammad: 0, Love: 0, team: 0 })
     finishedMatches.delete(DUO_KEY)
     await ctx.answerCallbackQuery({ text: "Новый матч начался!" })
-    const message = "💗 НОВЫЙ МАТЧ НАЧАЛСЯ!\\nСчёт обнулён. Играем до " + (targetPoints.get(DUO_KEY) || 5) + " очков."
+    const message = "💗 НОВЫЙ МАТЧ НАЧАЛСЯ!\nСчёт обнулён. Играем до " + (targetPoints.get(DUO_KEY) || 5) + " очков."
     await ctx.api.sendMessage(2003972163, message, { reply_markup: gameMenu(ctx) }).catch(() => {})
     await ctx.api.sendMessage(1692935684, message, { reply_markup: gameMenu(ctx) }).catch(() => {})
   })
@@ -538,30 +538,3 @@ export function registerGames(bot) {
       return
     }
     const key = activeGame.get(ctx.from.id)
-    if (!key) return next()
-    const id = sessionId(ctx, key)
-    const session = sessions.get(id)
-    if (!session) return next()
-    const answers = roundAnswers.get(id) || {}
-    if (Object.prototype.hasOwnProperty.call(answers, String(ctx.from.id))) {
-      await ctx.reply("🔒 Ты уже отправил(а) ответ в этом раунде. Он скрыт от партнёра до его ответа.")
-      return
-    }
-    answers[String(ctx.from.id)] = ctx.message.text
-    roundAnswers.set(id, answers)
-    if (answers["2003972163"] && answers["1692935684"]) {
-      const summary = "💞 ОТВЕТЫ ОБОИХ\n━━━━━━━━━━━━━━\n\nМохаммад: " + answers["2003972163"] + "\n\nЛюбовь: " + answers["1692935684"]
-      roundAnswers.set(id, {})
-      activeGame.delete(2003972163)
-      activeGame.delete(1692935684)
-      await ctx.api.sendMessage(2003972163, summary).catch(err => console.error("[games] result delivery failed:", err?.description || err?.message || err))
-      await ctx.api.sendMessage(1692935684, summary).catch(err => console.error("[games] result delivery failed:", err?.description || err?.message || err))
-    } else {
-      await ctx.reply("🔒 Ответ сохранён приватно. Партнёр его не видит. Ждём второй ответ — после этого вы оба увидите результаты. 💗")
-    }
-  })
-  bot.callbackQuery(/^game_([a-z_]+)$/, async (ctx) => {
-    const key = ctx.match[1]
-    if (!pools[key]) return ctx.answerCallbackQuery()
-    await ctx.answerCallbackQuery()
-    await showRound(ctx, key, fresh(key))
