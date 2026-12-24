@@ -79,7 +79,7 @@ export function registerCinema(bot) {
         console.error("[cinema] callback acknowledgement failed:", error?.message || error)
       })
     }
-    const message = "🎬 КИНО ВДВОЁМ\\n━━━━━━━━━━━━━━━━━━\\n\\nОткройте наш кинотеатр прямо в Telegram. Выберите фильм из доступной легальной коллекции — выбранное видео и управление воспроизведением синхронизируются на двух устройствах.\\n\\n▶️ Оба открываете мини-кинотеатр, выбираете фильм и смотрите вместе. Пауза и перемотка общие. ❤️"
+    const message = "🎬 КИНО ВДВОЁМ\n━━━━━━━━━━━━━━━━━━\n\nОткройте наш кинотеатр прямо в Telegram. Выберите фильм из доступной легальной коллекции — выбранное видео и управление воспроизведением синхронизируются на двух устройствах.\n\n▶️ Оба открываете мини-кинотеатр, выбираете фильм и смотрите вместе. Пауза и перемотка общие. ❤️"
     try {
       if (!ctx.chat?.id) throw new Error("Cinema menu has no chat context")
       await ctx.api.sendMessage(ctx.chat.id, message, { reply_markup: cinemaMenu() })
@@ -90,8 +90,10 @@ export function registerCinema(bot) {
     }
   }
 
-  bot.callbackQuery("cinema_menu", openCinemaMenu)
+  // Новый callback исключает конфликт со старыми сообщениями и кнопками.
+  bot.callbackQuery("couple_cinema_v2", openCinemaMenu)
   bot.command("cinema", openCinemaMenu)
+  bot.command("watch", openCinemaMenu)
 
   bot.callbackQuery("cinema_find", async (ctx) => {
     await ctx.answerCallbackQuery()
