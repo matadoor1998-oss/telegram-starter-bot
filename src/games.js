@@ -344,6 +344,8 @@ const roundAnswers = new Map()
 const activeGame = new Map()
 const PLAYERS = { 2003972163: { name: "Мохаммад", other: 1692935684 }, 1692935684: { name: "Любовь", other: 2003972163 } }
 const DUO_KEY = "mohammad-love"
+const targetPoints = new Map([[DUO_KEY, 5]])
+const finishedMatches = new Set()
 
 function fresh(key) {
   let list = used.get(key)
@@ -377,6 +379,8 @@ function gameMenu(ctx) {
     if (keys[i + 1]) kb.text(labels[keys[i + 1]], "game_info_" + keys[i + 1])
     kb.row()
   }
+  const target = targetPoints.get(DUO_KEY) || 5
+  kb.text("🎯 До " + target + " очков ✓", "game_target_info").row()
   kb.text("📊 Счёт", "game_scores").row()
     .text("🌟 Игра дня", "game_daily").row()
     .text("🏠 Главное меню", "home")
@@ -440,28 +444,63 @@ export function registerGames(bot) {
     await ctx.editMessageReplyMarkup({ reply_markup: gameMenu(ctx) })
     await ctx.api.sendMessage(PLAYERS[ctx.from.id].other, "🎮 Режим игры изменён: " + (ctx.match[1] === "competitive" ? "🏆 Соревнование" : "🤝 Вместе")).catch(() => {})
   })
+  bot.callbackQuery("game_target_info", async (ctx) => {
+    await ctx.answerCallbackQuery()
+    const target = targetPoints.get(DUO_KEY) || 5
+    const kb = new InlineKeyboard()
+      .text(target === 3 ? "3 очка ✓" : "3 очка", "game_target_3")
+      .text(target === 5 ? "5 очков ✓" : "5 очков", "game_target_5")
+      .text(target === 10 ? "10 очков ✓" : "10 очков", "game_target_10").row()
+      .text("↩️ Назад к играм", "games_menu")
+    await ctx.reply("🎯 ДО СКОЛЬКИХ ОЧКОВ ИГРАЕМ?\\n\\nВыберите цель матча. Побеждает тот, кто первым наберёт это количество очков. В совместном режиме цель действует на общий счёт.", { reply_markup: kb })
+  })
+  bot.callbackQuery(/^game_target_(3|5|10)$/, async (ctx) => {
+    const target = Number(ctx.match[1])
+    targetPoints.set(DUO_KEY, target)
+    finishedMatches.delete(DUO_KEY)
+    await ctx.answerCallbackQuery({ text: "Матч до " + target + " очков!" })
+    await ctx.reply("🎯 Новая цель матча: " + target + " очков. Счёт можно набрать постепенно в разных раундах.", { reply_markup: gameMenu(ctx) })
+    await ctx.api.sendMessage(PLAYERS[ctx.from.id].other, "🎯 Цель матча изменена: до " + target + " очков.").catch(() => {})
+  })
   bot.callbackQuery("game_scores", async (ctx) => {
     await ctx.answerCallbackQuery()
     await ctx.replyWithPhoto(gameCovers.tournament, { caption: scoreText(ctx), reply_markup: new InlineKeyboard().text("🎮 К играм", "games_menu").text("↩️ В меню", "home") })
     await ctx.api.sendPhoto(PLAYERS[ctx.from.id].other, gameCovers.tournament, { caption: scoreText(ctx) }).catch(() => {})
   })
-  bot.callbackQuery("game_point_m", async (ctx) => {
-    const s = getScore(ctx); s.Mohammad += 1; scores.set(scoreKey(ctx), s)
-    await ctx.answerCallbackQuery({ text: "Очко Мохаммаду! ⭐" })
-    await ctx.replyWithPhoto(gameCovers.tournament, { caption: scoreText(ctx), reply_markup: new InlineKeyboard().text("🎮 Следующий раунд", "games_menu") })
-    await ctx.api.sendMessage(PLAYERS[ctx.from.id].other, scoreText(ctx)).catch(() => {})
-  })
-  bot.callbackQuery("game_point_l", async (ctx) => {
-    const s = getScore(ctx); s.Love += 1; scores.set(scoreKey(ctx), s)
-    await ctx.answerCallbackQuery({ text: "Очко Любови! ⭐" })
-    await ctx.replyWithPhoto(gameCovers.tournament, { caption: scoreText(ctx), reply_markup: new InlineKeyboard().text("🎮 Следующий раунд", "games_menu") })
-    await ctx.api.sendMessage(PLAYERS[ctx.from.id].other, scoreText(ctx)).catch(() => {})
-  })
-  bot.callbackQuery("game_team_point", async (ctx) => {
-    const s = getScore(ctx); s.team += 1; scores.set(scoreKey(ctx), s)
-    await ctx.answerCallbackQuery({ text: "Общее очко! 🤝" })
-    await ctx.replyWithPhoto(gameCovers.tournament, { caption: scoreText(ctx), reply_markup: new InlineKeyboard().text("🎮 Следующий раунд", "games_menu") })
-    await ctx.api.sendMessage(PLAYERS[ctx.from.id].other, scoreText(ctx)).catch(() => {})
+  async function awardPoint(ctx, field, label, cooperative = false) {
+    if (finishedMatches.has(DUO_KEY)) {
+      await ctx.answerCallbackQuery({ text: "Матч уже завершён. Начните новый матч." })
+      return
+    }
+    const s = getScore(ctx)
+    s[field] += 1
+    scores.set(scoreKey(ctx), s)
+    const target = targetPoints.get(DUO_KEY) || 5
+    const total = s[field]
+    const won = total >= target
+    if (won) finishedMatches.add(DUO_KEY)
+    await ctx.answerCallbackQuery({ text: won ? "Матч завершён!" : label })
+    const message = won
+      ? (cooperative
+          ? "🏆 КОМАНДНАЯ ПОБЕДА!\\nВы вместе набрали " + total + " из " + target + " очков! 💗\\n\\n" + scoreText(ctx)
+          : "🏆 ПОБЕДА!\\n" + label.replace("Очко ", "") + " первым набрал " + total + " из " + target + " очков! 🎉\\n\\n" + scoreText(ctx))
+      : "⭐ " + label + "\\n\\n" + scoreText(ctx) + "\\n\\n🎯 Цель матча: " + target + " очков"
+    const kb = won
+      ? new InlineKeyboard().text("🔄 Новый матч", "game_match_reset").row().text("🎮 К играм", "games_menu")
+      : new InlineKeyboard().text("🎮 Следующий раунд", "games_menu")
+    await ctx.api.sendMessage(2003972163, message, { reply_markup: kb }).catch(() => {})
+    await ctx.api.sendMessage(1692935684, message, { reply_markup: kb }).catch(() => {})
+  }
+  bot.callbackQuery("game_point_m", async (ctx) => awardPoint(ctx, "Mohammad", "Очко Мохаммаду! ⭐"))
+  bot.callbackQuery("game_point_l", async (ctx) => awardPoint(ctx, "Love", "Очко Любови! ⭐"))
+  bot.callbackQuery("game_team_point", async (ctx) => awardPoint(ctx, "team", "Общее очко! 🤝", true))
+  bot.callbackQuery("game_match_reset", async (ctx) => {
+    scores.set(DUO_KEY, { Mohammad: 0, Love: 0, team: 0 })
+    finishedMatches.delete(DUO_KEY)
+    await ctx.answerCallbackQuery({ text: "Новый матч начался!" })
+    const message = "💗 НОВЫЙ МАТЧ НАЧАЛСЯ!\\nСчёт обнулён. Играем до " + (targetPoints.get(DUO_KEY) || 5) + " очков."
+    await ctx.api.sendMessage(2003972163, message, { reply_markup: gameMenu(ctx) }).catch(() => {})
+    await ctx.api.sendMessage(1692935684, message, { reply_markup: gameMenu(ctx) }).catch(() => {})
   })
   bot.callbackQuery(/^game_info_([a-z_]+)$/, async (ctx) => {
     const key = ctx.match[1]
