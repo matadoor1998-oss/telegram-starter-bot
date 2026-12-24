@@ -18,7 +18,7 @@ function cinemaUrl() {
 const cinemaMenu = () => {
   const keyboard = new InlineKeyboard()
   const url = cinemaUrl()
-  if (url) keyboard.url("🍿 Открыть кинотеатр", url).row()
+  if (url) keyboard.webApp("🍿 Открыть кинотеатр", url).row()
   return keyboard
     .text("🔎 Найти фильм", "cinema_find").row()
     .text("▶️ Моя ссылка на видео", "cinema_add_video").row()
