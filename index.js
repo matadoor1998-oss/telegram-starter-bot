@@ -67,6 +67,7 @@ bot.callbackQuery("couple_cinema_v3", async (ctx) => {
   const base = (process.env.CINEMA_WEBAPP_URL || process.env.WEBHOOK_URL || "").trim().replace(/\/+$/, "")
   const cinemaUrl = base.startsWith("https://") ? (base.endsWith("/cinema") ? base : base + "/cinema") : ""
   const message = "🎬 НАШ КИНОТЕАТР ДЛЯ ДВОИХ\n━━━━━━━━━━━━━━━━━━\n\n" +
+    (cinemaUrl ? "🍿 Прямая ссылка на сайт:\n" + cinemaUrl + "\n\nЕсли кнопка не открывается, нажмите на эту ссылку.\n\n" : "Ссылка на сайт пока не настроена.\n\n") +
     "Выберите, что хотите сделать:\n\n" +
     "🔎 Найти фильм или сериал по названию.\n" +
     "🔗 Поделиться ссылкой на готовую комнату просмотра.\n" +
