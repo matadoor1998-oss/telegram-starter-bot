@@ -67,7 +67,6 @@ bot.callbackQuery("couple_cinema_v3", async (ctx) => {
   const base = (process.env.CINEMA_WEBAPP_URL || process.env.WEBHOOK_URL || "").trim().replace(/\/+$/, "")
   const cinemaUrl = base.startsWith("https://") ? (base.endsWith("/cinema") ? base : base + "/cinema") : ""
   const message = "🎬 НАШ КИНОТЕАТР ДЛЯ ДВОИХ\n━━━━━━━━━━━━━━━━━━\n\n" +
-    (cinemaUrl ? "🍿 Прямая ссылка на сайт:\n" + cinemaUrl + "\n\nЕсли кнопка не открывается, нажмите на эту ссылку.\n\n" : "Ссылка на сайт пока не настроена.\n\n") +
     "Выберите, что хотите сделать:\n\n" +
     "🔎 Найти фильм или сериал по названию.\n" +
     "🔗 Поделиться ссылкой на готовую комнату просмотра.\n" +
@@ -77,7 +76,6 @@ bot.callbackQuery("couple_cinema_v3", async (ctx) => {
   rows.push([{ text: "🔎 Поиск фильма или сериала", callback_data: "cinema_find" }])
   rows.push([{ text: "🔗 Ссылка на комнату", callback_data: "cinema_share_room" }])
   rows.push([{ text: "▶️ Создать комнату по ссылке на видео", callback_data: "cinema_add_video" }])
-  if (cinemaUrl) rows.push([{ text: "🍿 Открыть наш сайт-кинотеатр", url: cinemaUrl }])
   rows.push([{ text: "🏠 Главное меню", callback_data: "home" }])
   await ctx.api.sendMessage(ctx.chat.id, message, { reply_markup: { inline_keyboard: rows } })
 })
