@@ -70,15 +70,20 @@ async function sendRoomToBoth(ctx, roomUrl, title = "") {
 
 export function registerCinema(bot) {
   const openCinemaMenu = async (ctx) => {
-    console.log("[cinema] menu requested by", ctx.from?.id)
-    await ctx.answerCallbackQuery().catch((error) => {
-      console.error("[cinema] callback acknowledgement failed:", error?.message || error)
+    console.log("[cinema] menu requested", {
+      userId: ctx.from?.id,
+      updateType: ctx.callbackQuery ? "callback" : "message",
     })
+    if (ctx.callbackQuery) {
+      await ctx.answerCallbackQuery().catch((error) => {
+        console.error("[cinema] callback acknowledgement failed:", error?.message || error)
+      })
+    }
+    const message = "🎬 КИНО ВДВОЁМ\\n━━━━━━━━━━━━━━━━━━\\n\\nОткройте наш кинотеатр прямо в Telegram. Выберите фильм из доступной легальной коллекции — выбранное видео и управление воспроизведением синхронизируются на двух устройствах.\\n\\n▶️ Оба открываете мини-кинотеатр, выбираете фильм и смотрите вместе. Пауза и перемотка общие. ❤️"
     try {
-      await ctx.reply(
-        "🎬 КИНО ВДВОЁМ\n━━━━━━━━━━━━━━━━━━\n\nОткройте наш кинотеатр прямо в Telegram. Выберите фильм из доступной легальной коллекции — выбранное видео и управление воспроизведением синхронизируются на двух устройствах.\n\n▶️ Оба открываете мини-кинотеатр, выбираете фильм и смотрите вместе. Пауза и перемотка общие. ❤️",
-        { reply_markup: cinemaMenu() },
-      )
+      if (!ctx.chat?.id) throw new Error("Cinema menu has no chat context")
+      await ctx.api.sendMessage(ctx.chat.id, message, { reply_markup: cinemaMenu() })
+      console.log("[cinema] menu sent to", ctx.chat.id)
     } catch (error) {
       console.error("[cinema] could not send menu:", error?.description || error?.message || error)
       throw error
