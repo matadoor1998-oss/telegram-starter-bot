@@ -69,13 +69,13 @@ bot.callbackQuery("couple_cinema_v3", async (ctx) => {
   const message = "🎬 КИНО ВДВОЁМ\n━━━━━━━━━━━━━━━━━━\n\n" +
     (cinemaUrl ? "Нажмите кнопку ниже, чтобы открыть наш кинотеатр. ❤️" : "Ссылка на кинотеатр пока не настроена в FadeHost.\n\n") +
     "\nВы можете найти фильм или отправить свою ссылку для совместного просмотра."
-  const keyboard = new InlineKeyboard()
-  if (cinemaUrl) keyboard.url("🍿 Открыть кинотеатр", cinemaUrl).row()
-  keyboard.text("🔎 Найти фильм", "cinema_find").row()
-    .text("▶️ Моя ссылка на видео", "cinema_add_video").row()
-    .text("🔗 Моя ссылка на комнату", "cinema_share_room").row()
-    .text("🏠 Главное меню", "home")
-  await ctx.api.sendMessage(ctx.chat.id, message, { reply_markup: keyboard })
+  const rows = []
+  if (cinemaUrl) rows.push([{ text: "🍿 Открыть кинотеатр", web_app: { url: cinemaUrl } }])
+  rows.push([{ text: "🔎 Найти фильм", callback_data: "cinema_find" }])
+  rows.push([{ text: "▶️ Моя ссылка на видео", callback_data: "cinema_add_video" }])
+  rows.push([{ text: "🔗 Моя ссылка на комнату", callback_data: "cinema_share_room" }])
+  rows.push([{ text: "🏠 Главное меню", callback_data: "home" }])
+  await ctx.api.sendMessage(ctx.chat.id, message, { reply_markup: { inline_keyboard: rows } })
 })
 registerCommands(bot)
 
