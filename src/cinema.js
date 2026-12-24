@@ -18,12 +18,11 @@ function cinemaUrl() {
 const cinemaMenu = () => {
   const keyboard = new InlineKeyboard()
   const url = cinemaUrl()
-  if (url) keyboard.webApp("🍿 Открыть кинотеатр", url).row()
-  return keyboard
-    .text("🔎 Найти фильм", "cinema_find").row()
-    .text("▶️ Моя ссылка на видео", "cinema_add_video").row()
-    .text("🔗 Моя ссылка на комнату", "cinema_share_room").row()
-    .text("🏠 Главное меню", "home")
+  keyboard.text("🔎 Поиск фильма или сериала", "cinema_find").row()
+  keyboard.text("🔗 Ссылка на комнату", "cinema_share_room").row()
+  keyboard.text("▶️ Создать комнату по ссылке на видео", "cinema_add_video").row()
+  if (url) keyboard.webApp("🍿 Открыть наш сайт-кинотеатр", url).row()
+  return keyboard.text("🏠 Главное меню", "home")
 }
 
 function searchLinks(title) {
