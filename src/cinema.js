@@ -10,20 +10,16 @@ const pendingVideo = new Set()
 const pendingRoom = new Set()
 
 const homeButton = () => new InlineKeyboard().text("🏠 Главное меню", "home")
-const cinemaMenu = () => {
-  const configuredCinemaUrl = (process.env.CINEMA_WEBAPP_URL || process.env.WEBHOOK_URL || "").trim().replace(/[/]+$/, "")
-  const webAppUrl = configuredCinemaUrl
-    ? (configuredCinemaUrl.endsWith("/cinema") ? configuredCinemaUrl : `${configuredCinemaUrl}/cinema`)
-    : ""
-  const keyboard = new InlineKeyboard()
-  if (webAppUrl.startsWith("https://")) keyboard.webApp("🍿 ОТКРЫТЬ КИНОТЕАТР В TELEGRAM", webAppUrl).row()
-  keyboard
-    .text("🔎 Найти фильм или сериал", "cinema_find").row()
-    .text("▶️ У меня есть ссылка на видео", "cinema_add_video").row()
-    .text("🔗 У меня есть ссылка на комнату", "cinema_share_room").row()
-    .text("🏠 Главное меню", "home")
-  return keyboard
+function cinemaUrl() {
+  const configured = (process.env.CINEMA_WEBAPP_URL || process.env.WEBHOOK_URL || "").trim().replace(/\\/+$/, "")
+  if (!configured.startsWith("https://")) return ""
+  return configured.endsWith("/cinema") ? configured : `${configured}/cinema`
 }
+const cinemaMenu = () => new InlineKeyboard()
+  .text("🔎 Найти фильм или сериал", "cinema_find").row()
+  .text("▶️ У меня есть ссылка на видео", "cinema_add_video").row()
+  .text("🔗 У меня есть ссылка на комнату", "cinema_share_room").row()
+  .text("🏠 Главное меню", "home")
 
 function searchLinks(title) {
   const q = encodeURIComponent(title)
@@ -79,7 +75,12 @@ export function registerCinema(bot) {
         console.error("[cinema] callback acknowledgement failed:", error?.message || error)
       })
     }
-    const message = "🎬 КИНО ВДВОЁМ\n━━━━━━━━━━━━━━━━━━\n\nОткройте наш кинотеатр прямо в Telegram. Выберите фильм из доступной легальной коллекции — выбранное видео и управление воспроизведением синхронизируются на двух устройствах.\n\n▶️ Оба открываете мини-кинотеатр, выбираете фильм и смотрите вместе. Пауза и перемотка общие. ❤️"
+    const url = cinemaUrl()
+    const message = "🎬 КИНО ВДВОЁМ\\n━━━━━━━━━━━━━━━━━━\\n\\n" +
+      (url
+        ? "🍿 Ссылка на наш кинотеатр:\\n" + url + "\\n\\nНажмите на ссылку выше, чтобы открыть его самостоятельно.\\n\\n"
+        : "Ссылка на кинотеатр пока не настроена в адресе приложения FadeHost.\\n\\n") +
+      "Выберите фильм из доступной коллекции. Управление воспроизведением синхронизируется на двух устройствах. ❤️"
     try {
       if (!ctx.chat?.id) throw new Error("Cinema menu has no chat context")
       await ctx.api.sendMessage(ctx.chat.id, message, { reply_markup: cinemaMenu() })
