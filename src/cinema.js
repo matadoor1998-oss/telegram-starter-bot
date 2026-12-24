@@ -16,9 +16,9 @@ function cinemaUrl() {
   return configured.endsWith("/cinema") ? configured : `${configured}/cinema`
 }
 const cinemaMenu = () => new InlineKeyboard()
-  .text("🔎 Найти фильм или сериал", "cinema_find").row()
-  .text("▶️ У меня есть ссылка на видео", "cinema_add_video").row()
-  .text("🔗 У меня есть ссылка на комнату", "cinema_share_room").row()
+  .text("🔎 Найти фильм", "cinema_find").row()
+  .text("▶️ Моя ссылка на видео", "cinema_add_video").row()
+  .text("🔗 Моя ссылка на комнату", "cinema_share_room").row()
   .text("🏠 Главное меню", "home")
 
 function searchLinks(title) {
@@ -76,10 +76,10 @@ export function registerCinema(bot) {
       })
     }
     const url = cinemaUrl()
-    const message = "🎬 КИНО ВДВОЁМ\\n━━━━━━━━━━━━━━━━━━\\n\\n" +
+    const message = "🎬 КИНО ВДВОЁМ\n━━━━━━━━━━━━━━━━━━\n\n" +
       (url
-        ? "🍿 Ссылка на наш кинотеатр:\\n" + url + "\\n\\nНажмите на ссылку выше, чтобы открыть его самостоятельно.\\n\\n"
-        : "Ссылка на кинотеатр пока не настроена в адресе приложения FadeHost.\\n\\n") +
+        ? "🍿 Ссылка на наш кинотеатр:\n" + url + "\n\nНажмите на ссылку выше, чтобы открыть его самостоятельно.\n\n"
+        : "Ссылка на кинотеатр пока не настроена в адресе приложения FadeHost.\n\n") +
       "Выберите фильм из доступной коллекции. Управление воспроизведением синхронизируется на двух устройствах. ❤️"
     try {
       if (!ctx.chat?.id) throw new Error("Cinema menu has no chat context")
