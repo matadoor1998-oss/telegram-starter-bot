@@ -21,7 +21,7 @@ const cinemaMenu = () => {
   keyboard.text("🔎 Поиск фильма или сериала", "cinema_find").row()
   keyboard.text("🔗 Ссылка на комнату", "cinema_share_room").row()
   keyboard.text("▶️ Создать комнату по ссылке на видео", "cinema_add_video").row()
-  if (url) keyboard.webApp("🍿 Открыть наш сайт-кинотеатр", url).row()
+  if (url) keyboard.url("🍿 Открыть наш сайт-кинотеатр", url).row()
   return keyboard.text("🏠 Главное меню", "home")
 }
 
