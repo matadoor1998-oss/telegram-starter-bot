@@ -494,6 +494,10 @@ export function registerGames(bot) {
   bot.on("message:text", async (ctx, next) => {
     const player = PLAYERS[ctx.from.id]
     if (!player || ctx.message.text.startsWith("/")) return next()
+    if (ctx.chat?.type !== "private") {
+      await ctx.reply("🔒 Чтобы ответы оставались секретными, отправляй их боту только в личном чате.")
+      return
+    }
     const key = activeGame.get(ctx.from.id)
     if (!key) return next()
     const id = sessionId(ctx, key)
@@ -522,5 +526,3 @@ export function registerGames(bot) {
     if (!pools[key]) return ctx.answerCallbackQuery()
     await ctx.answerCallbackQuery()
     await showRound(ctx, key, fresh(key))
-  })
-}
