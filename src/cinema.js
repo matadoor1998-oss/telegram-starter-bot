@@ -11,7 +11,7 @@ const pendingRoom = new Set()
 
 const homeButton = () => new InlineKeyboard().text("🏠 Главное меню", "home")
 function cinemaUrl() {
-  const configured = (process.env.CINEMA_WEBAPP_URL || process.env.WEBHOOK_URL || "").trim().replace(/\\/+$/, "")
+  const configured = (process.env.CINEMA_WEBAPP_URL || process.env.WEBHOOK_URL || "").trim().replace(/\/+$/, "")
   if (!configured.startsWith("https://")) return ""
   return configured.endsWith("/cinema") ? configured : `${configured}/cinema`
 }
