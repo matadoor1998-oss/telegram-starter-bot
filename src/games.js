@@ -539,3 +539,33 @@ export function registerGames(bot) {
       return
     }
     const key = activeGame.get(ctx.from.id)
+    if (!key || !pools[key]) return next()
+    const id = sessionId(ctx, key)
+    const session = sessions.get(id)
+    if (!session) return next()
+
+    const answers = roundAnswers.get(id) || {}
+    const userId = String(ctx.from.id)
+    if (answers[userId]) {
+      await ctx.reply("🔒 Твой ответ на этот раунд уже принят. Подожди ответ партнёра.")
+      return
+    }
+
+    answers[userId] = ctx.message.text.trim()
+    roundAnswers.set(id, answers)
+    await ctx.reply("💌 Ответ принят! Он останется скрытым, пока партнёр тоже не ответит.")
+
+    const partnerId = String(player.other)
+    if (answers[partnerId]) {
+      const firstName = PLAYERS[Number(userId)]?.name || "Игрок 1"
+      const secondName = PLAYERS[Number(partnerId)]?.name || "Игрок 2"
+      const result = "💗 ОТВЕТЫ ОТКРЫТЫ!\n━━━━━━━━━━━━━━\n\n" +
+        "👤 " + firstName + ":\n" + answers[userId] + "\n\n" +
+        "👤 " + secondName + ":\n" + answers[partnerId] + "\n\n" +
+        "🎮 Продолжайте игру вместе!"
+      await ctx.api.sendMessage(Number(userId), result).catch(() => {})
+      await ctx.api.sendMessage(Number(partnerId), result).catch(() => {})
+      roundAnswers.delete(id)
+    }
+  })
+}
