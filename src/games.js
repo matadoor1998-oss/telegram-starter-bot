@@ -403,6 +403,7 @@ function roundKeyboard(key, mode, turn) {
     kb.text("🤝 Мы справились!", "game_team_point").row()
     kb.text("➡️ Следующий раунд", "game_next_" + key).row()
   }
+  if (key === "detective") kb.text("🔎 Показать ответ", "game_detective_answer").row()
   kb.text("📊 Счёт", "game_scores").text("🎮 Все игры", "games_menu").row()
     .text("💗 В меню", "home")
   return kb
@@ -412,7 +413,13 @@ async function showRound(ctx, key, question, title = labels[key]) {
   const mode = modeFor(ctx)
   const previous = sessions.get(id)
   const turn = previous ? 1 - previous.turn : 0
-  const session = { turn, question, title, mode, key }
+  let answer = ""
+  if (key === "detective" && question.includes(" Ответ: ")) {
+    const parts = question.split(" Ответ: ")
+    question = parts[0]
+    answer = parts.slice(1).join(" Ответ: ").trim()
+  }
+  const session = { turn, question, title, mode, key, answer }
   sessions.set(id, session)
   activeGame.set(2003972163, key)
   activeGame.set(1692935684, key)
@@ -514,6 +521,17 @@ export function registerGames(bot) {
     await ctx.replyWithPhoto(photo, { caption, reply_markup: markup })
     const otherId = PLAYERS[ctx.from.id]?.other
     if (otherId) await ctx.api.sendPhoto(otherId, photo, { caption, reply_markup: markup }).catch(() => {})
+  })
+  bot.callbackQuery("game_detective_answer", async (ctx) => {
+    const session = sessions.get(sessionId(ctx, "detective"))
+    if (!session?.answer) {
+      await ctx.answerCallbackQuery({ text: "Ответ пока недоступен." })
+      return
+    }
+    await ctx.answerCallbackQuery({ text: "Ответ открыт!" })
+    const message = "🕵️ РЕШЕНИЕ ДЕТЕКТИВНОЙ ЗАГАДКИ\n\n" + session.answer
+    await ctx.api.sendMessage(2003972163, message).catch(() => {})
+    await ctx.api.sendMessage(1692935684, message).catch(() => {})
   })
   bot.callbackQuery(/^game_start_([a-z_]+)$/, async (ctx) => {
     const key = ctx.match[1]
