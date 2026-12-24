@@ -457,6 +457,7 @@ export function registerGames(bot) {
   bot.callbackQuery(/^game_target_(3|5|10)$/, async (ctx) => {
     const target = Number(ctx.match[1])
     targetPoints.set(DUO_KEY, target)
+    scores.set(DUO_KEY, { Mohammad: 0, Love: 0, team: 0 })
     finishedMatches.delete(DUO_KEY)
     await ctx.answerCallbackQuery({ text: "Матч до " + target + " очков!" })
     await ctx.reply("🎯 Новая цель матча: " + target + " очков. Счёт можно набрать постепенно в разных раундах.", { reply_markup: gameMenu(ctx) })
