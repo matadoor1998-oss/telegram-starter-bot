@@ -66,14 +66,17 @@ bot.callbackQuery("couple_cinema_v3", async (ctx) => {
   await ctx.answerCallbackQuery().catch(() => {})
   const base = (process.env.CINEMA_WEBAPP_URL || process.env.WEBHOOK_URL || "").trim().replace(/\/+$/, "")
   const cinemaUrl = base.startsWith("https://") ? (base.endsWith("/cinema") ? base : base + "/cinema") : ""
-  const message = "🎬 КИНО ВДВОЁМ\n━━━━━━━━━━━━━━━━━━\n\n" +
-    (cinemaUrl ? "Нажмите кнопку ниже, чтобы открыть наш кинотеатр. ❤️" : "Ссылка на кинотеатр пока не настроена в FadeHost.\n\n") +
-    "\nВы можете найти фильм или отправить свою ссылку для совместного просмотра."
+  const message = "🎬 НАШ КИНОТЕАТР ДЛЯ ДВОИХ\n━━━━━━━━━━━━━━━━━━\n\n" +
+    "Выберите, что хотите сделать:\n\n" +
+    "🔎 Найти фильм или сериал по названию.\n" +
+    "🔗 Поделиться ссылкой на готовую комнату просмотра.\n" +
+    "🍿 Открыть наш сайт-кинотеатр для поиска и совместного просмотра.\n\n" +
+    "❤️ Всё в одном месте — только для вас двоих.";
   const rows = []
-  if (cinemaUrl) rows.push([{ text: "🍿 Открыть кинотеатр", web_app: { url: cinemaUrl } }])
-  rows.push([{ text: "🔎 Найти фильм", callback_data: "cinema_find" }])
-  rows.push([{ text: "▶️ Моя ссылка на видео", callback_data: "cinema_add_video" }])
-  rows.push([{ text: "🔗 Моя ссылка на комнату", callback_data: "cinema_share_room" }])
+  rows.push([{ text: "🔎 Поиск фильма или сериала", callback_data: "cinema_find" }])
+  rows.push([{ text: "🔗 Ссылка на комнату", callback_data: "cinema_share_room" }])
+  rows.push([{ text: "▶️ Создать комнату по ссылке на видео", callback_data: "cinema_add_video" }])
+  if (cinemaUrl) rows.push([{ text: "🍿 Открыть наш сайт-кинотеатр", web_app: { url: cinemaUrl } }])
   rows.push([{ text: "🏠 Главное меню", callback_data: "home" }])
   await ctx.api.sendMessage(ctx.chat.id, message, { reply_markup: { inline_keyboard: rows } })
 })
