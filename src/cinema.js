@@ -15,11 +15,16 @@ function cinemaUrl() {
   if (!configured.startsWith("https://")) return ""
   return configured.endsWith("/cinema") ? configured : `${configured}/cinema`
 }
-const cinemaMenu = () => new InlineKeyboard()
-  .text("🔎 Найти фильм", "cinema_find").row()
-  .text("▶️ Моя ссылка на видео", "cinema_add_video").row()
-  .text("🔗 Моя ссылка на комнату", "cinema_share_room").row()
-  .text("🏠 Главное меню", "home")
+const cinemaMenu = () => {
+  const keyboard = new InlineKeyboard()
+  const url = cinemaUrl()
+  if (url) keyboard.url("🍿 Открыть кинотеатр", url).row()
+  return keyboard
+    .text("🔎 Найти фильм", "cinema_find").row()
+    .text("▶️ Моя ссылка на видео", "cinema_add_video").row()
+    .text("🔗 Моя ссылка на комнату", "cinema_share_room").row()
+    .text("🏠 Главное меню", "home")
+}
 
 function searchLinks(title) {
   const q = encodeURIComponent(title)
