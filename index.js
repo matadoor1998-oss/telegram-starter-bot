@@ -76,7 +76,7 @@ bot.callbackQuery("couple_cinema_v3", async (ctx) => {
   rows.push([{ text: "🔎 Поиск фильма или сериала", callback_data: "cinema_find" }])
   rows.push([{ text: "🔗 Ссылка на комнату", callback_data: "cinema_share_room" }])
   rows.push([{ text: "▶️ Создать комнату по ссылке на видео", callback_data: "cinema_add_video" }])
-  if (cinemaUrl) rows.push([{ text: "🍿 Открыть наш сайт-кинотеатр", web_app: { url: cinemaUrl } }])
+  if (cinemaUrl) rows.push([{ text: "🍿 Открыть наш сайт-кинотеатр", url: cinemaUrl }])
   rows.push([{ text: "🏠 Главное меню", callback_data: "home" }])
   await ctx.api.sendMessage(ctx.chat.id, message, { reply_markup: { inline_keyboard: rows } })
 })
