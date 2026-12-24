@@ -64,7 +64,7 @@ bot.use(async (ctx, next) => {
 // Надёжный прямой обработчик кнопки кино на уровне приложения.
 bot.callbackQuery("couple_cinema_v3", async (ctx) => {
   await ctx.answerCallbackQuery().catch(() => {})
-  const base = (process.env.CINEMA_WEBAPP_URL || process.env.WEBHOOK_URL || "").trim().replace(/\\/+$/, "")
+  const base = (process.env.CINEMA_WEBAPP_URL || process.env.WEBHOOK_URL || "").trim().replace(/\/+$/, "")
   const cinemaUrl = base.startsWith("https://") ? (base.endsWith("/cinema") ? base : base + "/cinema") : ""
   const message = "🎬 КИНО ВДВОЁМ\\n━━━━━━━━━━━━━━━━━━\\n\\n" +
     (cinemaUrl ? "🍿 Ссылка на наш кинотеатр:\\n" + cinemaUrl + "\\n\\nНажмите на ссылку выше, чтобы открыть его самостоятельно.\\n\\n" : "Ссылка на кинотеатр пока не настроена в FadeHost.\\n\\n") +
