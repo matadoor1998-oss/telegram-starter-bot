@@ -418,7 +418,7 @@ async function showRound(ctx, key, question, title = labels[key]) {
     : "\n\n🤝 CO-OP MODE · решайте вместе и собирайте общий счёт."
   const caption = title + "\n━━━━━━━━━━━━━━\n\n" + question + intro +
     (mode === "competitive" ? "\n\n🎤 Первый ход: " + playerName(turn) : "") +
-    "\n\n💬 Напишите свой ответ обычным сообщением — он появится и у второго игрока.";
+    "\n\n🔒 Каждый отправляет ответ в личный чат с ботом. Ответы скрыты друг от друга, пока оба не ответят.";
   const photo = gameCovers[key] || gameCovers.truth
   const markup = roundKeyboard(key, mode, turn)
   await ctx.replyWithPhoto(photo, { caption, reply_markup: markup })
@@ -467,7 +467,7 @@ export function registerGames(bot) {
     const key = ctx.match[1]
     if (!pools[key]) return ctx.answerCallbackQuery()
     await ctx.answerCallbackQuery()
-    const caption = "💗 " + labels[key] + "\n━━━━━━━━━━━━━━\n\n📖 КАК ИГРАТЬ\n" + gameDescriptions[key] + "\n\n🎮 Выберите «Начать игру», чтобы получить первое задание. Ответы, которые вы отправляете боту, будут видны вам обоим."
+    const caption = "💗 " + labels[key] + "\n━━━━━━━━━━━━━━\n\n📖 КАК ИГРАТЬ\n" + gameDescriptions[key] + "\n\n🎮 Выберите «Начать игру», чтобы получить первое задание. Каждый отвечает в своём личном чате. Ответы откроются обоим только после отправки двух ответов."
     const markup = new InlineKeyboard().text("💞 Начать игру", "game_start_" + key).row()
       .text("🎮 К выбору игр", "games_menu").text("🏠 В меню", "home")
     const photo = gameCovers[key] || gameCovers.truth
@@ -500,19 +500,19 @@ export function registerGames(bot) {
     const session = sessions.get(id)
     if (!session) return next()
     const answers = roundAnswers.get(id) || {}
+    if (Object.prototype.hasOwnProperty.call(answers, String(ctx.from.id))) {
+      await ctx.reply("🔒 Ты уже отправил(а) ответ в этом раунде. Он скрыт от партнёра до его ответа.")
+      return
+    }
     answers[String(ctx.from.id)] = ctx.message.text
     roundAnswers.set(id, answers)
-    const otherName = player.other === 2003972163 ? "Мохаммад" : "Любовь"
-    await ctx.api.sendMessage(player.other, "💬 Ответ от " + player.name + ":\n" + ctx.message.text).catch(err => {
-      console.error("[games] answer relay failed:", err?.description || err?.message || err)
-    })
     if (answers["2003972163"] && answers["1692935684"]) {
-      const summary = "💞 ОТВЕТЫ ОБОИХ\n━━━━━━━━━━━━━━\n\nМохаммад: " + answers["2003972163"] + "\n\nЛюбовь: " + answers["1692935684"]
-      await ctx.reply(summary)
-      await ctx.api.sendMessage(player.other, summary).catch(() => {})
+      const summary = "💞 ОТВЕТЫ ОБОИХ\\n━━━━━━━━━━━━━━\\n\\nМохаммад: " + answers["2003972163"] + "\\n\\nЛюбовь: " + answers["1692935684"]
       roundAnswers.set(id, {})
+      await ctx.api.sendMessage(2003972163, summary).catch(err => console.error("[games] result delivery failed:", err?.description || err?.message || err))
+      await ctx.api.sendMessage(1692935684, summary).catch(err => console.error("[games] result delivery failed:", err?.description || err?.message || err))
     } else {
-      await ctx.reply("💌 Ответ отправлен Любови/Мохаммаду. Ждём второй ответ!")
+      await ctx.reply("🔒 Ответ сохранён приватно. Партнёр его не видит. Ждём второй ответ — после этого вы оба увидите результаты. 💗")
     }
   })
   bot.callbackQuery(/^game_([a-z_]+)$/, async (ctx) => {
