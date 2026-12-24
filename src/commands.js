@@ -36,7 +36,7 @@ async function sendChoice(ctx, key, caption, reply_markup = backMenu()) {
 const mainMenu = () =>
   new InlineKeyboard()
     .text("🎮 ИГРОВАЯ АРЕНА", "games_menu").row()
-    .text("🎬 КИНО ВДВОЁМ", "cinema_menu").row()
+    .text("🎬 КИНО ВДВОЁМ", "couple_cinema_v2").row()
     .text("⚡ Задание дня", "daily_challenge")
     .text("🎲 Идея дня", "date_idea").row()
     .text("🧠 Тема для разговора", "topic")
