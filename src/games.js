@@ -333,7 +333,11 @@ const labels = {
   riddles: "🧩 Загадки", would_you_rather: "⚖️ Что выберешь?", meme_battle: "🤣 Мем-батл",
   detective: "🕵️ Детектив", word_duel: "🔤 Словесная дуэль", tournament: "🏆 Турнир",
   wheel: "🎡 Колесо безумия", attention: "👀 Проверка внимания",
-  music_guess: "🎵 Угадай песню", guess_who: "🎭 Кто я?"
+  music_guess: "🎵 Угадай песню", guess_who: "🎭 Кто я?",
+  charades: "🎬 Пантомима", forbidden: "🤐 Объясни без запретных слов",
+  crazy: "🤪 Безумный челлендж", reaction: "⚡ Неожиданная ситуация",
+  quick_duel: "🏁 Дуэль на скорость", sound: "🎤 Угадай по звуку",
+  improv: "🎭 Театр импровизации"
 }
 
 const gameDescriptions = {
