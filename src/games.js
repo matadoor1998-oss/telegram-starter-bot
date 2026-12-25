@@ -562,7 +562,7 @@ export function registerGames(bot) {
     await persist(); await ctx.answerCallbackQuery({ text: "Новый матч до " + s.target + " очков" })
     await sendToBoth(ctx, "🎯 Новый матч до " + s.target + " очков. Счёт обнулён.", menuKeyboard(s))
   })
-  bot.callbackQuery(/^game_action_(done|pass|skip)_(\\d+)$/, async ctx => {
+  bot.callbackQuery(/^game_action_(done|pass|skip)_(\d+)$/, async ctx => {
     const s = await loadState(), active = s.active, id = Number(ctx.match[2]), action = ctx.match[1]
     if (!active || active.id !== id || active.resolved || !active.turn || !turnGames.has(active.key))
       return ctx.answerCallbackQuery({ text: "Этот ход уже завершён.", show_alert: true })
