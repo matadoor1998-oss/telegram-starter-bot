@@ -1,5 +1,6 @@
 import { InlineKeyboard } from "grammy"
 import { moscowDate } from "./messages.js"
+import { getGameState, setGameState } from "./store.js"
 
 const pools = {
   truth: [
@@ -266,56 +267,6 @@ const pools = {
   ]
 };
 
-// Расширяем каждую игру до большой колоды: исходные задания сохраняются,
-// а новые карточки предлагают разные способы пройти тот же тематический раунд.
-const roundStyles = [
-  "Ответь первым, не раздумывая долго: ",
-  "Дайте каждый свой ответ, а затем сравните: ",
-  "Попробуйте объяснить ответ на конкретном примере: ",
-  "Сначала ответьте коротко, затем расскажите подробности: ",
-  "Представьте, что у вас есть только 10 секунд: ",
-  "Ответьте максимально честно и без подсказок: ",
-  "Превратите этот раунд в мини-соревнование: ",
-  "Попробуйте удивить партнёра своим ответом: ",
-  "Начните с самой неожиданной версии: ",
-  "Ответьте по очереди и не повторяйте друг друга: ",
-  "Сделайте ответ смешным, но правдоподобным: ",
-  "Приведите два разных варианта ответа: ",
-  "Сначала угадайте ответ партнёра, потом свой: ",
-  "Объясните свой выбор одним предложением: ",
-  "Добавьте к ответу небольшую историю: ",
-  "Попробуйте найти самый оригинальный ответ: ",
-  "Ответьте так, будто участвуете в телешоу: ",
-  "Сформулируйте ответ только тремя словами: ",
-  "Назовите первую мысль, которая пришла в голову: ",
-  "Сравните ваши ответы и найдите общее: ",
-  "Усложните раунд и ответьте без долгих пауз: ",
-  "Представьте необычную ситуацию и ответьте: ",
-  "Сначала каждый записывает ответ про себя, затем открывает его: ",
-  "В конце придумайте продолжение для следующего раунда: "
-];
-
-for (const [key, original] of Object.entries(pools)) {
-  const expanded = [...original];
-  const seen = new Set(expanded);
-  let styleIndex = 0;
-  let sourceIndex = 0;
-  while (expanded.length < 120) {
-    const style = roundStyles[styleIndex % roundStyles.length];
-    const source = original[sourceIndex % original.length];
-    const card = style + source;
-    if (!seen.has(card)) {
-      seen.add(card);
-      expanded.push(card);
-    }
-    styleIndex++;
-    if (styleIndex % roundStyles.length === 0) sourceIndex++;
-  }
-  pools[key] = expanded;
-}
-
-
-
 const labels = {
   truth: "💗 Правда или вопрос", who: "😂 Кто из нас?", know: "🧠 Знаешь ли ты меня?",
   wish: "🔮 Угадай желание", emoji: "🎭 Угадай по эмодзи", choose: "⚖️ Что выберешь?",
@@ -384,255 +335,236 @@ const gameCovers = {
   music_guess: "https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1200&q=85",
   guess_who: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=1200&q=85",
 }
+
 const keys = Object.keys(pools)
-const used = new Map()
-const sessions = new Map()
-const scores = new Map()
-const modes = new Map()
-const roundAnswers = new Map()
-const activeGame = new Map()
 const PLAYERS = { 2003972163: { name: "Мохаммад", other: 1692935684 }, 1692935684: { name: "Любовь", other: 2003972163 } }
-const DUO_KEY = "mohammad-love"
-const targetPoints = new Map([[DUO_KEY, 5]])
-const finishedMatches = new Set()
+let stateCache = null
+let stateLoading = null
 
-function fresh(key) {
-  let list = used.get(key)
-  if (!list || !list.length) {
-    list = [...pools[key]]
-    for (let i = list.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1))
-      ;[list[i], list[j]] = [list[j], list[i]]
+async function loadState() {
+  if (stateCache) return stateCache
+  if (!stateLoading) stateLoading = getGameState().then((saved) => {
+    stateCache = {
+      mode: saved?.mode === "cooperative" ? "cooperative" : "competitive",
+      target: [3, 5, 10].includes(Number(saved?.target)) ? Number(saved.target) : 5,
+      scores: { Mohammad: Math.max(0, Number(saved?.scores?.Mohammad) || 0), Love: Math.max(0, Number(saved?.scores?.Love) || 0), team: Math.max(0, Number(saved?.scores?.team) || 0) },
+      matchFinished: Boolean(saved?.matchFinished),
+      roundSeq: Math.max(0, Number(saved?.roundSeq) || 0),
+      active: saved?.active && typeof saved.active === "object" ? saved.active : null,
+      used: saved?.used && typeof saved.used === "object" ? saved.used : {},
     }
-    used.set(key, list)
-  }
-  return list.pop()
+    return stateCache
+  }).finally(() => { stateLoading = null })
+  return stateLoading
 }
-function dailyKey() {
-  const d = moscowDate()
-  const day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000)
-  return keys[((day % keys.length) + keys.length) % keys.length]
+async function persist() { await setGameState(await loadState()) }
+function scoreText(s) {
+  return "🏆 СЧЁТ МАТЧА\n━━━━━━━━━━━━━━━━━━\n\n🥇 Мохаммад: " + s.scores.Mohammad + "\n🥈 Любовь: " + s.scores.Love +
+    "\n🤝 Командные очки: " + s.scores.team + "\n\n🎯 Игра до " + s.target + " очков" + (s.matchFinished ? "\n\n🏁 МАТЧ ЗАВЕРШЁН" : "")
 }
-function chatId(ctx) { return String(ctx.chat?.id ?? ctx.from.id) }
-function sessionId(ctx, key) { return DUO_KEY + ":" + key }
-function playerName(turn) { return turn === 0 ? "Мохаммад" : "Любовь" }
-function modeFor(ctx) { return modes.get(DUO_KEY) || "competitive" }
-
-function gameMenu(ctx) {
+function menuKeyboard(s) {
   const kb = new InlineKeyboard()
-    .text(modeFor(ctx) === "competitive" ? "🏆 Соревнование ✓" : "🏆 Соревнование", "game_mode_competitive")
-    .text(modeFor(ctx) === "cooperative" ? "🤝 Вместе ✓" : "🤝 Вместе", "game_mode_cooperative")
-    .row()
+    .text(s.mode === "competitive" ? "🏆 Соревнование ✓" : "🏆 Соревнование", "game_mode_competitive")
+    .text(s.mode === "cooperative" ? "🤝 Вместе ✓" : "🤝 Вместе", "game_mode_cooperative").row()
   for (let i = 0; i < keys.length; i += 2) {
     kb.text(labels[keys[i]], "game_info_" + keys[i])
     if (keys[i + 1]) kb.text(labels[keys[i + 1]], "game_info_" + keys[i + 1])
     kb.row()
   }
-  const target = targetPoints.get(DUO_KEY) || 5
-  kb.text("🎯 До " + target + " очков ✓", "game_target_info").row()
-  kb.text("📊 Счёт", "game_scores").row()
-    .text("🌟 Игра дня", "game_daily").row()
-    .text("🏠 Главное меню", "home")
-  return kb
+  return kb.text("🎯 До " + s.target + " очков", "game_target_info").row()
+    .text("📊 Счёт", "game_scores").row().text("🌟 Игра дня", "game_daily").row().text("🏠 Главное меню", "home")
 }
-function scoreKey(ctx) { return DUO_KEY }
-function getScore(ctx) {
-  return scores.get(scoreKey(ctx)) || { Mohammad: 0, Love: 0, team: 0 }
+function shuffle(list) {
+  const copy = [...list]
+  for (let i = copy.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [copy[i], copy[j]] = [copy[j], copy[i]] }
+  return copy
 }
-function scoreText(ctx) {
-  const s = getScore(ctx)
-  return "🏆 DUO LEADERBOARD\n━━━━━━━━━━━━━━━━━━\n\n🥇 Мохаммад  ·  " + s.Mohammad + " очков\n🥈 Любовь  ·  " + s.Love + " очков\n\n🤝 Командный счёт  ·  " + s.team
+function nextCard(s, key) {
+  let remaining = Array.isArray(s.used[key]) ? s.used[key] : []
+  if (!remaining.length) remaining = shuffle(pools[key].map((_, i) => i))
+  const index = remaining.pop()
+  s.used[key] = remaining
+  return pools[key][index]
 }
-function roundKeyboard(key, mode, turn) {
+function splitAnswer(card) {
+  const marker = " Ответ: "
+  const at = card.indexOf(marker)
+  return at < 0 ? { question: card, answer: null } : { question: card.slice(0, at).trim(), answer: card.slice(at + marker.length).trim() }
+}
+function normalize(value) {
+  return String(value || "").toLocaleLowerCase("ru").replace(/ё/g, "е")
+    .replace(/[«»"'.,!?;:()[\]{}]/g, " ").replace(/\s+/g, " ").trim()
+}
+function isCorrect(answer, expected) {
+  if (!answer || !expected) return false
+  const a = normalize(answer), e = normalize(expected)
+  if (a === e) return true
+  return e.split(/\s*(?:,| или |\/)\s*/).filter(Boolean).some(part => a === part || (part.length >= 5 && a.includes(part)))
+}
+function resultKeyboard(active) {
   const kb = new InlineKeyboard()
-  if (mode === "competitive") {
-    kb.text("⭐ Очко Мохаммаду", "game_point_m").text("⭐ Очко Любови", "game_point_l").row()
-    kb.text("➡️ Передать ход", "game_next_" + key).row()
-  } else {
-    kb.text("🤝 Мы справились!", "game_team_point").row()
-    kb.text("➡️ Следующий раунд", "game_next_" + key).row()
-  }
-  if (key === "detective") kb.text("🔎 Показать ответ", "game_detective_answer").row()
-  kb.text("📊 Счёт", "game_scores").text("🎮 Все игры", "games_menu").row()
-    .text("💗 В меню", "home")
-  return kb
+  if (active.mode === "competitive" && !active.objective) {
+    kb.text("⭐ Победил Мохаммад", "game_vote_m_" + active.id).row()
+      .text("⭐ Победила Любовь", "game_vote_l_" + active.id).row()
+      .text("🤝 Ничья", "game_vote_draw_" + active.id).row()
+  } else if (active.mode === "cooperative") kb.text("🤝 Раунд выполнен", "game_team_award_" + active.id).row()
+  return kb.text("📊 Счёт", "game_scores").row().text("➡️ Следующий раунд", "game_next_" + active.id).row().text("🎮 Все игры", "games_menu").text("🏠 В меню", "home")
 }
-async function showRound(ctx, key, question, title = labels[key]) {
-  const id = sessionId(ctx, key)
-  const mode = modeFor(ctx)
-  const previous = sessions.get(id)
-  const turn = previous ? 1 - previous.turn : 0
-  let answer = ""
-  if (key === "detective" && question.includes(" Ответ: ")) {
-    const parts = question.split(" Ответ: ")
-    question = parts[0]
-    answer = parts.slice(1).join(" Ответ: ").trim()
+async function sendToBoth(ctx, text, markup) {
+  const first = Number(ctx.from.id), second = PLAYERS[first]?.other
+  await ctx.api.sendMessage(first, text, { reply_markup: markup }).catch(err => console.error("[games] send failed:", err?.description || err?.message || err))
+  if (second) await ctx.api.sendMessage(second, text, { reply_markup: markup }).catch(err => console.error("[games] partner send failed:", err?.description || err?.message || err))
+}
+async function startRound(ctx, key, customTitle) {
+  const s = await loadState()
+  if (s.matchFinished) {
+    await ctx.reply("🏁 Матч завершён. Начните новый матч, чтобы продолжить.", { reply_markup: new InlineKeyboard().text("🔄 Новый матч", "game_match_reset").row().text("🎮 Игры", "games_menu") })
+    return
   }
-  const session = { turn, question, title, mode, key, answer }
-  sessions.set(id, session)
-  activeGame.set(2003972163, key)
-  activeGame.set(1692935684, key)
-  roundAnswers.set(id, {})
-  const intro = mode === "competitive"
-    ? "\n\n🏁 Соревновательный режим: отвечайте по очереди. После проверки ответа начислите очко победителю."
-    : "\n\n🤝 CO-OP MODE · решайте вместе и собирайте общий счёт."
-  const caption = title + "\n━━━━━━━━━━━━━━\n\n" + question + intro +
-    (mode === "competitive" ? "\n\n🎤 Первый ход: " + playerName(turn) : "") +
-    "\n\n🔒 Каждый отправляет ответ в личный чат с ботом. Ответы скрыты друг от друга, пока оба не ответят.";
+  const parsed = splitAnswer(nextCard(s, key))
+  s.roundSeq += 1
+  const active = { id: s.roundSeq, key, title: customTitle || labels[key], question: parsed.question, answer: parsed.answer,
+    objective: Boolean(parsed.answer), mode: s.mode, answers: {}, resolved: false, createdAt: Date.now() }
+  s.active = active
+  await persist()
+  const rules = active.mode === "competitive"
+    ? "🏆 СОРЕВНОВАНИЕ\nКаждый отправляет ответ боту в личном чате. В заданиях с проверяемым ответом очко начисляется автоматически. В остальных вы выбираете победителя после сравнения."
+    : "🤝 КОМАНДНАЯ ИГРА\nОба отправляют ответы в личном чате. После сравнения нажмите «Раунд выполнен», чтобы получить одно общее очко."
+  const caption = "💗 " + active.title + "\n━━━━━━━━━━━━━━━━━━\n\n" + active.question + "\n\n" + rules +
+    "\n\n🔒 Ответы скрыты до тех пор, пока оба не ответят."
   const photo = gameCovers[key] || gameCovers.truth
-  const markup = roundKeyboard(key, mode, turn)
+  const markup = new InlineKeyboard().text("📊 Текущий счёт", "game_scores").row().text("🎮 Все игры", "games_menu").text("🏠 В меню", "home")
   await ctx.replyWithPhoto(photo, { caption, reply_markup: markup })
-  const otherId = PLAYERS[ctx.from.id]?.other
-  if (otherId) {
-    await ctx.api.sendPhoto(otherId, photo, { caption, reply_markup: markup }).catch(err => {
-      console.error("[games] could not mirror round to partner:", err?.description || err?.message || err)
-    })
+  const partner = PLAYERS[ctx.from.id]?.other
+  if (partner) await ctx.api.sendPhoto(partner, photo, { caption, reply_markup: markup }).catch(err => console.error("[games] round delivery failed:", err?.description || err?.message || err))
+}
+async function revealRound(ctx, active, s) {
+  const a = active.answers["2003972163"] || "—", b = active.answers["1692935684"] || "—"
+  let message = "💌 ОТВЕТЫ ОТКРЫТЫ\n━━━━━━━━━━━━━━━━━━\n\n👤 Мохаммад:\n" + a + "\n\n👤 Любовь:\n" + b
+  if (active.objective) {
+    const correctM = isCorrect(a, active.answer), correctL = isCorrect(b, active.answer)
+    message += "\n\n✅ Правильный ответ: " + active.answer + "\n\n" +
+      (correctM ? "⭐ Мохаммад ответил верно." : "▫️ Мохаммад: неверно.") + "\n" +
+      (correctL ? "⭐ Любовь ответила верно." : "▫️ Любовь: неверно.")
+    if (active.mode === "competitive") {
+      if (correctM) s.scores.Mohammad += 1
+      if (correctL) s.scores.Love += 1
+      active.resolved = true
+      if (s.scores.Mohammad >= s.target || s.scores.Love >= s.target) s.matchFinished = true
+      message += "\n\n" + scoreText(s)
+    } else message += "\n\nЕсли оба справились, нажмите «Раунд выполнен»."
+  } else message += "\n\n🗳️ Здесь нет единственного правильного ответа. Выберите победителя по договорённости."
+  await persist()
+  const markup = resultKeyboard(active)
+  await ctx.api.sendMessage(2003972163, message, { reply_markup: markup }).catch(() => {})
+  await ctx.api.sendMessage(1692935684, message, { reply_markup: markup }).catch(() => {})
+  if (s.matchFinished) {
+    const winner = s.scores.Mohammad >= s.target ? "Мохаммад" : "Любовь"
+    await sendToBoth(ctx, "🏆 МАТЧ ЗАВЕРШЁН!\nПобедитель: " + winner + "\n\n" + scoreText(s),
+      new InlineKeyboard().text("🔄 Новый матч", "game_match_reset").row().text("🎮 Все игры", "games_menu"))
   }
 }
 export function registerGames(bot) {
-  bot.callbackQuery("games_menu", async (ctx) => {
+  bot.callbackQuery("games_menu", async ctx => {
     await ctx.answerCallbackQuery()
-    await ctx.reply("🎮 DUO ARCADE — GAME SELECT\n━━━━━━━━━━━━━━━━━━\nВыберите режим, затем запускайте любую игру.\n\n🏆 Соревнование — личные очки и победитель.\n🤝 Вместе — общий счёт и командные задания.\n\n🎲 Вопросы перемешиваются и возвращаются только после полного круга.", { reply_markup: gameMenu(ctx) })
+    const s = await loadState()
+    await ctx.reply("🎮 DUO ARCADE\n━━━━━━━━━━━━━━━━━━\nВыберите игру. В каждой игре есть собственные правила.\n\n🏆 Соревнование — автоматические очки за проверяемые ответы.\n🤝 Вместе — общий командный счёт.\n\n" + scoreText(s), { reply_markup: menuKeyboard(s) })
   })
-  bot.callbackQuery(/^game_mode_(competitive|cooperative)$/, async (ctx) => {
-    modes.set(DUO_KEY, ctx.match[1])
-    await ctx.answerCallbackQuery({ text: ctx.match[1] === "competitive" ? "🏆 Соревнование включено" : "🤝 Совместная игра включена" })
-    await ctx.editMessageReplyMarkup({ reply_markup: gameMenu(ctx) })
-    await ctx.api.sendMessage(PLAYERS[ctx.from.id].other, "🎮 Режим игры изменён: " + (ctx.match[1] === "competitive" ? "🏆 Соревнование" : "🤝 Вместе")).catch(() => {})
+  bot.callbackQuery(/^game_mode_(competitive|cooperative)$/, async ctx => {
+    const s = await loadState()
+    if (s.active && !s.active.resolved) return ctx.answerCallbackQuery({ text: "Сначала завершите текущий раунд.", show_alert: true })
+    s.mode = ctx.match[1]; await persist()
+    await ctx.answerCallbackQuery({ text: "Режим изменён" })
+    await sendToBoth(ctx, "🎮 Режим изменён: " + (s.mode === "competitive" ? "🏆 Соревнование" : "🤝 Вместе"), menuKeyboard(s))
   })
-  bot.callbackQuery("game_target_info", async (ctx) => {
-    await ctx.answerCallbackQuery()
-    const target = targetPoints.get(DUO_KEY) || 5
-    const kb = new InlineKeyboard()
-      .text(target === 3 ? "3 очка ✓" : "3 очка", "game_target_3")
-      .text(target === 5 ? "5 очков ✓" : "5 очков", "game_target_5")
-      .text(target === 10 ? "10 очков ✓" : "10 очков", "game_target_10").row()
-      .text("↩️ Назад к играм", "games_menu")
-    await ctx.reply("🎯 ДО СКОЛЬКИХ ОЧКОВ ИГРАЕМ?\n\nВыберите цель матча. Побеждает тот, кто первым наберёт это количество очков. В совместном режиме цель действует на общий счёт.", { reply_markup: kb })
+  bot.callbackQuery("game_target_info", async ctx => {
+    const s = await loadState(); await ctx.answerCallbackQuery()
+    const kb = new InlineKeyboard().text(s.target === 3 ? "3 очка ✓" : "3 очка", "game_target_3")
+      .text(s.target === 5 ? "5 очков ✓" : "5 очков", "game_target_5")
+      .text(s.target === 10 ? "10 очков ✓" : "10 очков", "game_target_10").row().text("↩️ Назад", "games_menu")
+    await ctx.reply("🎯 Выберите длину матча. Побеждает первый, кто достигнет цели.", { reply_markup: kb })
   })
-  bot.callbackQuery(/^game_target_(3|5|10)$/, async (ctx) => {
-    const target = Number(ctx.match[1])
-    targetPoints.set(DUO_KEY, target)
-    scores.set(DUO_KEY, { Mohammad: 0, Love: 0, team: 0 })
-    finishedMatches.delete(DUO_KEY)
-    await ctx.answerCallbackQuery({ text: "Матч до " + target + " очков!" })
-    await ctx.reply("🎯 Новая цель матча: " + target + " очков. Счёт можно набрать постепенно в разных раундах.", { reply_markup: gameMenu(ctx) })
-    await ctx.api.sendMessage(PLAYERS[ctx.from.id].other, "🎯 Цель матча изменена: до " + target + " очков.").catch(() => {})
+  bot.callbackQuery(/^game_target_(3|5|10)$/, async ctx => {
+    const s = await loadState(); s.target = Number(ctx.match[1]); s.scores = { Mohammad: 0, Love: 0, team: 0 }; s.matchFinished = false; s.active = null
+    await persist(); await ctx.answerCallbackQuery({ text: "Новый матч до " + s.target + " очков" })
+    await sendToBoth(ctx, "🎯 Новый матч до " + s.target + " очков. Счёт обнулён.", menuKeyboard(s))
   })
-  bot.callbackQuery("game_scores", async (ctx) => {
-    await ctx.answerCallbackQuery()
-    await ctx.replyWithPhoto(gameCovers.tournament, { caption: scoreText(ctx), reply_markup: new InlineKeyboard().text("🎮 К играм", "games_menu").text("↩️ В меню", "home") })
-    await ctx.api.sendPhoto(PLAYERS[ctx.from.id].other, gameCovers.tournament, { caption: scoreText(ctx) }).catch(() => {})
+  bot.callbackQuery("game_scores", async ctx => {
+    const s = await loadState(); await ctx.answerCallbackQuery()
+    await ctx.reply(scoreText(s), { reply_markup: new InlineKeyboard().text("🔄 Новый матч", "game_match_reset").row().text("🎮 К играм", "games_menu") })
   })
-  async function awardPoint(ctx, field, label, cooperative = false) {
-    if (finishedMatches.has(DUO_KEY)) {
-      await ctx.answerCallbackQuery({ text: "Матч уже завершён. Начните новый матч." })
-      return
-    }
-    const s = getScore(ctx)
-    s[field] += 1
-    scores.set(scoreKey(ctx), s)
-    const target = targetPoints.get(DUO_KEY) || 5
-    const total = s[field]
-    const won = total >= target
-    if (won) finishedMatches.add(DUO_KEY)
-    await ctx.answerCallbackQuery({ text: won ? "Матч завершён!" : label })
-    const message = won
-      ? (cooperative
-          ? "🏆 КОМАНДНАЯ ПОБЕДА!\nВы вместе набрали " + total + " из " + target + " очков! 💗\n\n" + scoreText(ctx)
-          : "🏆 ПОБЕДА!\n" + label.replace("Очко ", "") + " первым набрал " + total + " из " + target + " очков! 🎉\n\n" + scoreText(ctx))
-      : "⭐ " + label + "\n\n" + scoreText(ctx) + "\n\n🎯 Цель матча: " + target + " очков"
-    const kb = won
-      ? new InlineKeyboard().text("🔄 Новый матч", "game_match_reset").row().text("🎮 К играм", "games_menu")
-      : new InlineKeyboard().text("🎮 Следующий раунд", "games_menu")
-    await ctx.api.sendMessage(2003972163, message, { reply_markup: kb }).catch(() => {})
-    await ctx.api.sendMessage(1692935684, message, { reply_markup: kb }).catch(() => {})
-  }
-  bot.callbackQuery("game_point_m", async (ctx) => awardPoint(ctx, "Mohammad", "Очко Мохаммаду! ⭐"))
-  bot.callbackQuery("game_point_l", async (ctx) => awardPoint(ctx, "Love", "Очко Любови! ⭐"))
-  bot.callbackQuery("game_team_point", async (ctx) => awardPoint(ctx, "team", "Общее очко! 🤝", true))
-  bot.callbackQuery("game_match_reset", async (ctx) => {
-    scores.set(DUO_KEY, { Mohammad: 0, Love: 0, team: 0 })
-    finishedMatches.delete(DUO_KEY)
-    await ctx.answerCallbackQuery({ text: "Новый матч начался!" })
-    const message = "💗 НОВЫЙ МАТЧ НАЧАЛСЯ!\nСчёт обнулён. Играем до " + (targetPoints.get(DUO_KEY) || 5) + " очков."
-    await ctx.api.sendMessage(2003972163, message, { reply_markup: gameMenu(ctx) }).catch(() => {})
-    await ctx.api.sendMessage(1692935684, message, { reply_markup: gameMenu(ctx) }).catch(() => {})
+  bot.callbackQuery("game_match_reset", async ctx => {
+    const s = await loadState(); s.scores = { Mohammad: 0, Love: 0, team: 0 }; s.matchFinished = false; s.active = null
+    await persist(); await ctx.answerCallbackQuery({ text: "Новый матч начался!" })
+    await sendToBoth(ctx, "💗 НОВЫЙ МАТЧ!\nСчёт обнулён. Играем до " + s.target + " очков.", menuKeyboard(s))
   })
-  bot.callbackQuery(/^game_info_([a-z_]+)$/, async (ctx) => {
+  bot.callbackQuery(/^game_info_([a-z_]+)$/, async ctx => {
     const key = ctx.match[1]
-    if (!pools[key]) return ctx.answerCallbackQuery()
+    if (!pools[key]) return ctx.answerCallbackQuery({ text: "Игра не найдена." })
     await ctx.answerCallbackQuery()
-    const caption = "💗 " + labels[key] + "\n━━━━━━━━━━━━━━\n\n📖 КАК ИГРАТЬ\n" + gameDescriptions[key] + "\n\n🎮 Выберите «Начать игру», чтобы получить первое задание. Каждый отвечает в своём личном чате. Ответы откроются обоим только после отправки двух ответов."
-    const markup = new InlineKeyboard().text("💞 Начать игру", "game_start_" + key).row()
-      .text("🎮 К выбору игр", "games_menu").text("🏠 В меню", "home")
+    const caption = "💗 " + labels[key] + "\n━━━━━━━━━━━━━━━━━━\n\n📖 КАК ИГРАТЬ\n" + gameDescriptions[key] +
+      "\n\n🎯 Результат фиксируется после ответов обоих игроков."
     const photo = gameCovers[key] || gameCovers.truth
-    await ctx.replyWithPhoto(photo, { caption, reply_markup: markup })
-    const otherId = PLAYERS[ctx.from.id]?.other
-    if (otherId) await ctx.api.sendPhoto(otherId, photo, { caption, reply_markup: markup }).catch(() => {})
+    const kb = new InlineKeyboard().text("💞 Начать игру", "game_start_" + key).row().text("🎮 К выбору игр", "games_menu").text("🏠 В меню", "home")
+    await ctx.replyWithPhoto(photo, { caption, reply_markup: kb })
+    await ctx.api.sendPhoto(PLAYERS[ctx.from.id].other, photo, { caption, reply_markup: kb }).catch(() => {})
   })
-  bot.callbackQuery("game_detective_answer", async (ctx) => {
-    const session = sessions.get(sessionId(ctx, "detective"))
-    if (!session?.answer) {
-      await ctx.answerCallbackQuery({ text: "Ответ пока недоступен." })
-      return
-    }
-    await ctx.answerCallbackQuery({ text: "Ответ открыт!" })
-    const message = "🕵️ РЕШЕНИЕ ДЕТЕКТИВНОЙ ЗАГАДКИ\n\n" + session.answer
-    await ctx.api.sendMessage(2003972163, message).catch(() => {})
-    await ctx.api.sendMessage(1692935684, message).catch(() => {})
-  })
-  bot.callbackQuery(/^game_start_([a-z_]+)$/, async (ctx) => {
+  bot.callbackQuery(/^game_start_([a-z_]+)$/, async ctx => {
     const key = ctx.match[1]
-    if (!pools[key]) return ctx.answerCallbackQuery()
-    await ctx.answerCallbackQuery({ text: "Игра начинается! 💗" })
-    await showRound(ctx, key, fresh(key))
+    if (!pools[key]) return ctx.answerCallbackQuery({ text: "Игра не найдена." })
+    const s = await loadState()
+    if (s.active && !s.active.resolved) return ctx.answerCallbackQuery({ text: "Сначала закончите текущий раунд.", show_alert: true })
+    await ctx.answerCallbackQuery({ text: "Раунд начался!" }); await startRound(ctx, key)
   })
-    bot.callbackQuery(/^game_next_([a-z_]+)$/, async (ctx) => {
-    await ctx.answerCallbackQuery()
-    const key = ctx.match[1]
-    await showRound(ctx, key, fresh(key))
+  bot.callbackQuery(/^game_next_(\d+)$/, async ctx => {
+    const s = await loadState(), id = Number(ctx.match[1])
+    if (!s.active || s.active.id !== id || !s.active.resolved) return ctx.answerCallbackQuery({ text: "Раунд ещё не завершён или кнопка устарела.", show_alert: true })
+    await ctx.answerCallbackQuery(); await startRound(ctx, s.active.key)
   })
-  bot.callbackQuery("game_daily", async (ctx) => {
-    await ctx.answerCallbackQuery()
-    const key = dailyKey()
-    await showRound(ctx, key, fresh(key), "🌟 ИГРА ДНЯ — " + labels[key])
+  bot.callbackQuery("game_daily", async ctx => {
+    const s = await loadState()
+    if (s.active && !s.active.resolved) return ctx.answerCallbackQuery({ text: "Сначала завершите текущий раунд.", show_alert: true })
+    const d = moscowDate(), day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000)
+    const key = keys[((day % keys.length) + keys.length) % keys.length]
+    await ctx.answerCallbackQuery(); await startRound(ctx, key, "🌟 ИГРА ДНЯ — " + labels[key])
+  })
+  bot.callbackQuery(/^game_vote_(m|l|draw)_(\d+)$/, async ctx => {
+    const s = await loadState(), active = s.active
+    if (!active || active.id !== Number(ctx.match[2]) || active.resolved || active.objective || active.mode !== "competitive")
+      return ctx.answerCallbackQuery({ text: "Результат этого раунда уже зафиксирован.", show_alert: true })
+    const choice = ctx.match[1]
+    if (choice === "m") s.scores.Mohammad += 1
+    if (choice === "l") s.scores.Love += 1
+    active.resolved = true
+    if (s.scores.Mohammad >= s.target || s.scores.Love >= s.target) s.matchFinished = true
+    await persist(); await ctx.answerCallbackQuery({ text: "Результат засчитан один раз." })
+    const summary = (choice === "draw" ? "🤝 Ничья." : "⭐ Очко получает " + (choice === "m" ? "Мохаммад." : "Любовь.")) + "\n\n" + scoreText(s)
+    const kb = s.matchFinished ? new InlineKeyboard().text("🔄 Новый матч", "game_match_reset").row().text("🎮 Все игры", "games_menu")
+      : new InlineKeyboard().text("➡️ Следующий раунд", "game_next_" + active.id).row().text("🎮 Все игры", "games_menu")
+    await sendToBoth(ctx, s.matchFinished ? "🏁 МАТЧ ЗАВЕРШЁН!\n\n" + summary : summary, kb)
+  })
+  bot.callbackQuery(/^game_team_award_(\d+)$/, async ctx => {
+    const s = await loadState(), active = s.active
+    if (!active || active.id !== Number(ctx.match[1]) || active.resolved || active.mode !== "cooperative")
+      return ctx.answerCallbackQuery({ text: "Этот раунд уже закрыт.", show_alert: true })
+    s.scores.team += 1; active.resolved = true; if (s.scores.team >= s.target) s.matchFinished = true
+    await persist(); await ctx.answerCallbackQuery({ text: "Командное очко засчитано!" })
+    const kb = s.matchFinished ? new InlineKeyboard().text("🔄 Новый матч", "game_match_reset").row().text("🎮 Все игры", "games_menu")
+      : new InlineKeyboard().text("➡️ Следующий раунд", "game_next_" + active.id).row().text("🎮 Все игры", "games_menu")
+    await sendToBoth(ctx, (s.matchFinished ? "🏆 КОМАНДНАЯ ПОБЕДА!\n\n" : "🤝 Командное очко!\n\n") + scoreText(s), kb)
   })
   bot.on("message:text", async (ctx, next) => {
     const player = PLAYERS[ctx.from.id]
     if (!player || ctx.message.text.startsWith("/")) return next()
-    if (ctx.chat?.type !== "private") {
-      await ctx.reply("🔒 Чтобы ответы оставались секретными, отправляй их боту только в личном чате.")
-      return
-    }
-    const key = activeGame.get(ctx.from.id)
-    if (!key || !pools[key]) return next()
-    const id = sessionId(ctx, key)
-    const session = sessions.get(id)
-    if (!session) return next()
-
-    const answers = roundAnswers.get(id) || {}
+    if (ctx.chat?.type !== "private") { await ctx.reply("🔒 Отправляйте ответы только в личном чате с ботом."); return }
+    const s = await loadState(), active = s.active
+    if (!active || active.resolved) return next()
     const userId = String(ctx.from.id)
-    if (answers[userId]) {
-      await ctx.reply("🔒 Твой ответ на этот раунд уже принят. Подожди ответ партнёра.")
-      return
-    }
-
-    answers[userId] = ctx.message.text.trim()
-    roundAnswers.set(id, answers)
-    await ctx.reply("💌 Ответ принят! Он останется скрытым, пока партнёр тоже не ответит.")
-
-    const partnerId = String(player.other)
-    if (answers[partnerId]) {
-      const mohammadAnswer = answers["2003972163"] || ""
-      const loveAnswer = answers["1692935684"] || ""
-      const result = "💗 ОТВЕТЫ ОТКРЫТЫ!\n━━━━━━━━━━━━━━\n\n" +
-        "👤 Мохаммад:\n" + mohammadAnswer + "\n\n" +
-        "👤 Любовь:\n" + loveAnswer + "\n\n" +
-        "🎮 Продолжайте игру вместе!"
-      await ctx.api.sendMessage(Number(userId), result).catch(() => {})
-      await ctx.api.sendMessage(Number(partnerId), result).catch(() => {})
-      roundAnswers.delete(id)
-    }
+    if (active.answers[userId] !== undefined) { await ctx.reply("🔒 Ответ уже принят. Ждите второго игрока."); return }
+    const answer = ctx.message.text.trim().slice(0, 500)
+    if (!answer) { await ctx.reply("Напишите ответ текстом."); return }
+    active.answers[userId] = answer; await persist()
+    await ctx.reply("💌 Ответ принят и скрыт от партнёра. Ждём второго игрока.")
+    if (active.answers["2003972163"] !== undefined && active.answers["1692935684"] !== undefined) await revealRound(ctx, active, s)
   })
 }
