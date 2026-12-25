@@ -459,8 +459,10 @@ async function revealRound(ctx, active, s) {
   await ctx.api.sendMessage(2003972163, message, { reply_markup: markup }).catch(() => {})
   await ctx.api.sendMessage(1692935684, message, { reply_markup: markup }).catch(() => {})
   if (s.matchFinished) {
-    const winner = s.scores.Mohammad >= s.target ? "Мохаммад" : "Любовь"
-    await sendToBoth(ctx, "🏆 МАТЧ ЗАВЕРШЁН!\nПобедитель: " + winner + "\n\n" + scoreText(s),
+    const mWon = s.scores.Mohammad >= s.target
+    const lWon = s.scores.Love >= s.target
+    const winner = mWon && lWon ? "Ничья — оба достигли цели!" : mWon ? "Мохаммад" : "Любовь"
+    await sendToBoth(ctx, "🏆 МАТЧ ЗАВЕРШЁН!\nРезультат: " + winner + "\n\n" + scoreText(s),
       new InlineKeyboard().text("🔄 Новый матч", "game_match_reset").row().text("🎮 Все игры", "games_menu"))
   }
 }
@@ -541,7 +543,8 @@ export function registerGames(bot) {
     const summary = (choice === "draw" ? "🤝 Ничья." : "⭐ Очко получает " + (choice === "m" ? "Мохаммад." : "Любовь.")) + "\n\n" + scoreText(s)
     const kb = s.matchFinished ? new InlineKeyboard().text("🔄 Новый матч", "game_match_reset").row().text("🎮 Все игры", "games_menu")
       : new InlineKeyboard().text("➡️ Следующий раунд", "game_next_" + active.id).row().text("🎮 Все игры", "games_menu")
-    await sendToBoth(ctx, s.matchFinished ? "🏁 МАТЧ ЗАВЕРШЁН!\n\n" + summary : summary, kb)
+    const winnerText = choice === "m" ? "Мохаммад" : "Любовь"
+    await sendToBoth(ctx, s.matchFinished ? "🏆 МАТЧ ЗАВЕРШЁН!\nПобедитель: " + winnerText + "\n\n" + summary : summary, kb)
   })
   bot.callbackQuery(/^game_team_award_(\d+)$/, async ctx => {
     const s = await loadState(), active = s.active
