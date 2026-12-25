@@ -1,0 +1,23 @@
+name: Validate bot
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - name: Check JavaScript syntax
+        run: |
+          node --check index.js
+          for file in src/*.js; do node --check "$file"; done
+      - name: Verify required modules load
+        run: |
+          node --input-type=module -e "await import('./src/messages.js'); await import('./src/store.js'); await import('./src/games.js'); await import('./src/cinema.js'); await import('./src/cinema-web.js'); await import('./src/commands.js'); console.log('All application modules loaded')"
