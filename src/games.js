@@ -400,7 +400,7 @@ const gameCovers = {
 }
 
 const keys = Object.keys(pools)
-const turnGames = new Set(["charades", "forbidden", "crazy", "quick_duel", "sound", "improv"])
+const turnGames = new Set(["charades", "forbidden", "crazy", "reaction", "quick_duel", "sound", "improv"])
 const PLAYERS = { 2003972163: { name: "Мохаммад", other: 1692935684 }, 1692935684: { name: "Любовь", other: 2003972163 } }
 let stateCache = null
 let stateLoading = null
@@ -567,7 +567,9 @@ export function registerGames(bot) {
     if (!active || active.id !== id || active.resolved || !active.turn || !turnGames.has(active.key))
       return ctx.answerCallbackQuery({ text: "Этот ход уже завершён.", show_alert: true })
     const actor = active.turn
-    if (String(ctx.from.id) !== actor)
+    if (action === "done" && String(ctx.from.id) === actor)
+      return ctx.answerCallbackQuery({ text: "Пусть второй игрок подтвердит, что задание выполнено.", show_alert: true })
+    if (action !== "done" && String(ctx.from.id) !== actor)
       return ctx.answerCallbackQuery({ text: "Сейчас ход другого игрока. Пусть он нажмёт кнопку.", show_alert: true })
     if (action === "pass") {
       active.turn = actor === "2003972163" ? "1692935684" : "2003972163"
@@ -668,6 +670,10 @@ export function registerGames(bot) {
     if (ctx.chat?.type !== "private") { await ctx.reply("🔒 Отправляйте ответы только в личном чате с ботом."); return }
     const s = await loadState(), active = s.active
     if (!active || active.resolved) return next()
+    if (active.turn) {
+      await ctx.reply("🎯 Сейчас идёт игровой ход. " + (active.turn === "2003972163" ? "Сейчас играет Мохаммад." : "Сейчас играет Любовь.") + " Выполните действие из карточки и используйте кнопки под заданием.")
+      return
+    }
     const userId = String(ctx.from.id)
     if (active.answers[userId] !== undefined) { await ctx.reply("🔒 Ответ уже принят. Ждите второго игрока."); return }
     const answer = ctx.message.text.trim().slice(0, 500)
