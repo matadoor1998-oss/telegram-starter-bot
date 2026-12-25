@@ -511,8 +511,9 @@ async function startRound(ctx, key, customTitle) {
     ? new InlineKeyboard().text("✅ Выполнил(а) / угадали", "game_action_done_" + active.id).row()
       .text("🔄 Передать ход", "game_action_pass_" + active.id).row()
       .text("⏭️ Пропустить задание", "game_action_skip_" + active.id).row()
+      .text("❌ Отменить раунд", "game_cancel_" + active.id).row()
       .text("📊 Счёт", "game_scores")
-    : new InlineKeyboard().text("📊 Текущий счёт", "game_scores").row().text("🎮 Все игры", "games_menu").text("🏠 В меню", "home")
+    : new InlineKeyboard().text("📊 Текущий счёт", "game_scores").row().text("❌ Отменить раунд", "game_cancel_" + active.id).row().text("🎮 Все игры", "games_menu").text("🏠 В меню", "home")
   const firstPlayer = Number(ctx.from.id)
   const secondPlayer = PLAYERS[firstPlayer]?.other
   if (secondPlayer) {
@@ -597,7 +598,8 @@ export function registerGames(bot) {
       const who = active.turn === "2003972163" ? "Мохаммад" : "Любовь"
       await sendToBoth(ctx, "🔄 СМЕНА ХОДА\nТеперь играет: " + who + "\nЛичное задание отправлено ему/ей в чат с ботом. Партнёр помогает угадать.", 
         new InlineKeyboard().text("✅ Выполнил(а) / угадали", "game_action_done_" + id).row()
-          .text("🔄 Передать ход", "game_action_pass_" + id).row().text("⏭️ Пропустить", "game_action_skip_" + id))
+          .text("🔄 Передать ход", "game_action_pass_" + id).row().text("⏭️ Пропустить", "game_action_skip_" + id).row()
+           .text("❌ Отменить раунд", "game_cancel_" + id))
       await ctx.api.sendMessage(active.turn, "🤫 ТВОЁ ЛИЧНОЕ ЗАДАНИЕ\n━━━━━━━━━━━━━━━━━━\n\n" + active.question +
         "\n\n🔒 Это сообщение видишь только ты. Не пересылай его партнёру.")
         .catch(err => console.error("[games] private task delivery failed:", err?.description || err?.message || err))
@@ -621,6 +623,19 @@ export function registerGames(bot) {
     const kb = s.matchFinished ? new InlineKeyboard().text("🔄 Новый матч", "game_match_reset").row().text("🎮 Игры", "games_menu")
       : new InlineKeyboard().text("➡️ Следующий раунд", "game_next_" + id).row().text("🎮 Игры", "games_menu")
     await sendToBoth(ctx, "🎉 РАУНД ЗАСЧИТАН!\nОчко: " + (active.mode === "cooperative" ? "команде" : actor === "2003972163" ? "Мохаммаду" : "Любови") + "\n\n" + score, kb)
+  })
+  bot.callbackQuery(/^game_cancel_(\d+)$/, async ctx => {
+    const s = await loadState(), active = s.active, id = Number(ctx.match[1])
+    if (!PLAYERS[ctx.from.id]) return ctx.answerCallbackQuery({ text: "Эта игра доступна только участникам.", show_alert: true })
+    if (!active || active.id !== id || active.resolved)
+      return ctx.answerCallbackQuery({ text: "Этот раунд уже завершён или отменён.", show_alert: true })
+    active.resolved = true
+    active.cancelled = true
+    active.answers = {}
+    await persist()
+    await ctx.answerCallbackQuery({ text: "Раунд отменён. Очки сохранены без изменений." })
+    await sendToBoth(ctx, "❌ РАУНД ОТМЕНЁН\nОчки не начислены, текущий счёт сохранён. Можно выбрать другую игру или начать следующий раунд.",
+      new InlineKeyboard().text("🎮 Все игры", "games_menu").row().text("🏠 В главное меню", "home"))
   })
   bot.callbackQuery("game_scores", async ctx => {
     const s = await loadState(); await ctx.answerCallbackQuery()
