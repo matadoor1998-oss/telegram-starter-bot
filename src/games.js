@@ -500,8 +500,12 @@ async function startRound(ctx, key, customTitle) {
     : "🤝 КОМАНДНАЯ ИГРА\nОба отправляют ответы в личном чате. После сравнения нажмите «Раунд выполнен», чтобы получить одно общее очко."
   const turnText = active.turn ? "\n\n🎯 СЕЙЧАС ХОДИТ: " + (active.turn === "2003972163" ? "Мохаммад" : "Любовь") +
     "\n👤 Его/её задача: выполнить действие из карточки.\n👀 Второй игрок: угадывает, считает время или оценивает выполнение. После действия нажмите кнопку ниже, чтобы передать ход." : ""
-  const caption = "💗 " + active.title + "\n━━━━━━━━━━━━━━━━━━\n\n" + active.question + "\n\n" + rules + turnText +
-    (active.turn ? "" : "\n\n🔒 Ответы скрыты до тех пор, пока оба не ответят.")
+  const isTurnGame = Boolean(active.turn)
+  const publicQuestion = isTurnGame
+    ? "🔐 Секретное задание отправлено только игроку, чей сейчас ход. Не подглядывайте в чужой личный чат."
+    : active.question
+  const caption = "💗 " + active.title + "\n━━━━━━━━━━━━━━━━━━\n\n" + publicQuestion + "\n\n" + rules + turnText +
+    (isTurnGame ? "" : "\n\n🔒 Ответы скрыты до тех пор, пока оба не ответят.")
   const photo = gameCovers[key] || gameCovers.truth
   const markup = active.turn
     ? new InlineKeyboard().text("✅ Выполнил(а) / угадали", "game_action_done_" + active.id).row()
@@ -509,9 +513,21 @@ async function startRound(ctx, key, customTitle) {
       .text("⏭️ Пропустить задание", "game_action_skip_" + active.id).row()
       .text("📊 Счёт", "game_scores")
     : new InlineKeyboard().text("📊 Текущий счёт", "game_scores").row().text("🎮 Все игры", "games_menu").text("🏠 В меню", "home")
-  await ctx.replyWithPhoto(photo, { caption, reply_markup: markup })
-  const partner = PLAYERS[ctx.from.id]?.other
-  if (partner) await ctx.api.sendPhoto(partner, photo, { caption, reply_markup: markup }).catch(err => console.error("[games] round delivery failed:", err?.description || err?.message || err))
+  const firstPlayer = Number(ctx.from.id)
+  const secondPlayer = PLAYERS[firstPlayer]?.other
+  if (secondPlayer) {
+    await ctx.api.sendPhoto(firstPlayer, photo, { caption, reply_markup: markup })
+      .catch(err => console.error("[games] round delivery failed:", err?.description || err?.message || err))
+    await ctx.api.sendPhoto(secondPlayer, photo, { caption, reply_markup: markup })
+      .catch(err => console.error("[games] partner round delivery failed:", err?.description || err?.message || err))
+    if (isTurnGame) {
+      await ctx.api.sendMessage(active.turn, "🤫 ТВОЁ ЛИЧНОЕ ЗАДАНИЕ\n━━━━━━━━━━━━━━━━━━\n\n" + active.question +
+        "\n\n🔒 Это сообщение видишь только ты. Не пересылай его партнёру.")
+        .catch(err => console.error("[games] private task delivery failed:", err?.description || err?.message || err))
+    }
+  } else {
+    await ctx.replyWithPhoto(photo, { caption, reply_markup: markup })
+  }
 }
 async function revealRound(ctx, active, s) {
   const a = active.answers["2003972163"] || "—", b = active.answers["1692935684"] || "—"
@@ -579,9 +595,12 @@ export function registerGames(bot) {
       active.turn = actor === "2003972163" ? "1692935684" : "2003972163"
       await persist(); await ctx.answerCallbackQuery({ text: "Ход передан!" })
       const who = active.turn === "2003972163" ? "Мохаммад" : "Любовь"
-      await sendToBoth(ctx, "🔄 СМЕНА ХОДА\nТеперь играет: " + who + "\nВыполни действие из задания, второй игрок помогает/угадывает.", 
+      await sendToBoth(ctx, "🔄 СМЕНА ХОДА\nТеперь играет: " + who + "\nЛичное задание отправлено ему/ей в чат с ботом. Партнёр помогает угадать.", 
         new InlineKeyboard().text("✅ Выполнил(а) / угадали", "game_action_done_" + id).row()
           .text("🔄 Передать ход", "game_action_pass_" + id).row().text("⏭️ Пропустить", "game_action_skip_" + id))
+      await ctx.api.sendMessage(active.turn, "🤫 ТВОЁ ЛИЧНОЕ ЗАДАНИЕ\n━━━━━━━━━━━━━━━━━━\n\n" + active.question +
+        "\n\n🔒 Это сообщение видишь только ты. Не пересылай его партнёру.")
+        .catch(err => console.error("[games] private task delivery failed:", err?.description || err?.message || err))
       return
     }
     if (action === "skip") {
